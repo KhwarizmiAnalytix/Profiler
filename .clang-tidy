@@ -13,5 +13,5 @@ Checks: >
   readability-container-size-empty,
   -bugprone-easily-swappable-parameters,
   -bugprone-implicit-widening-of-multiplication-result,
-HeaderFilterRegex: '^Profiler/(common|native|bespoke|util)/'
+HeaderFilterRegex: '(^|.*/)include/((common|native|bespoke|util)/|profiler\.h$)'
 FormatStyle: file
