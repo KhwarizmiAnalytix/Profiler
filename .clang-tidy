@@ -1,17 +1,18 @@
 ---
-# Wired into CMake via PROFILER_ENABLE_CLANG_TIDY=ON (cmake/ProfilerChecks.cmake).
-# Also used by IDE integrations (VS Code clangd, CLion).
+# Preserve established parameter ordering and deliberate numeric conversions.
+# Headers intentionally use #pragma once rather than include guards.
 Checks: >
   -*,
   bugprone-*,
   performance-*,
-  modernize-use-override,
+  portability-*,
   modernize-use-nullptr,
+  modernize-use-override,
   modernize-use-equals-default,
-  modernize-use-equals-delete,
-  readability-redundant-*,
-  readability-container-size-empty,
+  readability-braces-around-statements,
   -bugprone-easily-swappable-parameters,
-  -bugprone-implicit-widening-of-multiplication-result,
-HeaderFilterRegex: '^Profiler/(common|native|bespoke|util)/'
+  -bugprone-narrowing-conversions,
+  -portability-avoid-pragma-once
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(^|.*/)(include|src|Testing|Tests|examples|Examples)/'
 FormatStyle: file
