@@ -1,0 +1,4 @@
+# Not relicensed yet: most sources are derived from TensorFlow, OpenXLA, PyTorch
+# and LLVM, and some carry no upstream notice. Remove "hold" once the original
+# files are identified and listed here.
+hold = "provenance review of upstream-derived sources; stays Apache-2.0"
