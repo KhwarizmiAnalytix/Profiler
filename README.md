@@ -1,8 +1,13 @@
 # Profiler
 
-[![CI](https://github.com/KhwarizmiAnalytix/Profiler/actions/workflows/ci.yml/badge.svg)](https://github.com/KhwarizmiAnalytix/Profiler/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/KhwarizmiAnalytix/Profiler/branch/main/graph/badge.svg)](https://codecov.io/gh/KhwarizmiAnalytix/Profiler)
+[![CI](https://github.com/KhwarizmiAnalytix/Profiler/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KhwarizmiAnalytix/Profiler/actions/workflows/ci.yml)
+[![Toolchains](https://github.com/KhwarizmiAnalytix/Profiler/actions/workflows/toolchains.yml/badge.svg?branch=main)](https://github.com/KhwarizmiAnalytix/Profiler/actions/workflows/toolchains.yml)
+[![Coverage](https://codecov.io/gh/KhwarizmiAnalytix/Profiler/branch/main/graph/badge.svg)](https://app.codecov.io/gh/KhwarizmiAnalytix/Profiler)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](CMakeLists.txt)
+[![Platforms: Linux, macOS, Windows](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](https://github.com/KhwarizmiAnalytix/Profiler/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+[Quick start](#quick-start-third-party-integration) · [Documentation](docs/README.md) · [Examples](examples) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Issues](https://github.com/KhwarizmiAnalytix/Profiler/issues)
 
 Version **1.0.1** · [Changelog](CHANGELOG.md)
 
@@ -452,6 +457,11 @@ GPU is available. Ubuntu also runs the HTA CPU example through the Python
 analysis script, builds a coverage report, and runs the suite under
 ASan/UBSan/TSan. See [build details and limitations](docs/profiler.md#build-options),
 [coverage](docs/profiler.md#code-coverage), and [sanitizers](docs/profiler.md#sanitizers).
+
+## Related projects
+
+- [Memory](https://github.com/KhwarizmiAnalytix/Memory): CPU and GPU memory allocation
+- [Vectorization](https://github.com/KhwarizmiAnalytix/Vectorization): vectorized expressions on CPU and GPU
 
 ## License
 
