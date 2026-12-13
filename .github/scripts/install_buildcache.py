@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prefix", type=Path, required=True)
     args = parser.parse_args()
@@ -49,9 +49,7 @@ def main():
     if os.name == "nt" and os.environ.get("VSCMD_ARG_TGT_ARCH"):
         cl = shutil.which("cl")
         if cl:
-            cmake.extend(
-                [f"-DCMAKE_C_COMPILER={cl}", f"-DCMAKE_CXX_COMPILER={cl}"]
-            )
+            cmake.extend([f"-DCMAKE_C_COMPILER={cl}", f"-DCMAKE_CXX_COMPILER={cl}"])
     subprocess.run(cmake, check=True)
     subprocess.run(
         ["cmake", "--build", str(build), "--target", "buildcache", "--parallel", "4"],

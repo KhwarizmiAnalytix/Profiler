@@ -143,13 +143,13 @@ template <> struct ExtraFields<EventType::PythonGC>
 
 struct RawAllocation
 {
-    profiler::approx_time_t start_time_;
-    void*                   ptr_;
-    int64_t                 alloc_size_;
-    size_t                  total_allocated_;
-    size_t                  total_reserved_;
-    profiler::profiler_device_enum   device_type_;
-    int16_t                 device_index_;
+    profiler::approx_time_t        start_time_;
+    void*                          ptr_;
+    int64_t                        alloc_size_;
+    size_t                         total_allocated_;
+    size_t                         total_reserved_;
+    profiler::profiler_device_enum device_type_;
+    int16_t                        device_index_;
 };
 
 // For performance.
@@ -170,12 +170,12 @@ template <> struct ExtraFields<EventType::Allocation> : RawAllocation
 
 template <> struct ExtraFields<EventType::OutOfMemory>
 {
-    profiler::approx_time_t start_time_;
-    int64_t                 alloc_size_;
-    size_t                  total_allocated_;
-    size_t                  total_reserved_;
-    profiler::profiler_device_enum   device_type_;
-    int16_t                 device_index_;
+    profiler::approx_time_t        start_time_;
+    int64_t                        alloc_size_;
+    size_t                         total_allocated_;
+    size_t                         total_reserved_;
+    profiler::profiler_device_enum device_type_;
+    int16_t                        device_index_;
 };
 
 // For performance.
@@ -248,9 +248,9 @@ struct PROFILER_VISIBILITY Result : public std::enable_shared_from_this<Result>
 #if PROFILER_HAS_KINETO
     kineto::activity_type_t kinetoType() const;
 #endif
-    uint64_t              correlationID() const;
-    int64_t               endTimeNS() const;
-    uint64_t              endTID() const;
+    uint64_t                       correlationID() const;
+    int64_t                        endTimeNS() const;
+    uint64_t                       endTID() const;
     profiler::profiler_device_enum deviceType() const;
 
     int64_t                   start_time_ns_;

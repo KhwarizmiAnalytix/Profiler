@@ -51,7 +51,10 @@ def main() -> int:
     tree = ET.parse(args.xml_path)
     suite = find_suite(tree.getroot(), args.suite)
     if suite is None:
-        print(f"error: no <testsuite name=\"{args.suite}\"> in {args.xml_path}", file=sys.stderr)
+        print(
+            f'error: no <testsuite name="{args.suite}"> in {args.xml_path}',
+            file=sys.stderr,
+        )
         return 1
 
     total = int(suite.get("tests", "0"))

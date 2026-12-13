@@ -16,25 +16,38 @@ def rank_files(trace_dir):
         opener = gzip.open if path.suffix == ".gz" else open
         with opener(path, "rt", encoding="utf-8") as source:
             trace = json.load(source)
-        if not isinstance(trace, dict) or "schemaVersion" not in trace or not any(
-            event.get("cat") in ("cpu_op", "user_annotation", "kernel", "cuda_runtime")
-            for event in trace.get("traceEvents", [])
+        if (
+            not isinstance(trace, dict)
+            or "schemaVersion" not in trace
+            or not any(
+                event.get("cat")
+                in ("cpu_op", "user_annotation", "kernel", "cuda_runtime")
+                for event in trace.get("traceEvents", [])
+            )
         ):
-            raise ValueError(f"{path}: expected a Kineto trace from ProfilerResult::save()")
+            raise ValueError(
+                f"{path}: expected a Kineto trace from ProfilerResult::save()"
+            )
         rank = trace.get("distributedInfo", {}).get("rank", 0)
         if type(rank) is not int or rank < 0:
-            raise ValueError(f"{path}: distributedInfo.rank must be a nonnegative integer")
+            raise ValueError(
+                f"{path}: distributedInfo.rank must be a nonnegative integer"
+            )
         if rank in ranks:
-            raise ValueError(f"Duplicate rank {rank}; keep one capture per rank in each directory")
+            raise ValueError(
+                f"Duplicate rank {rank}; keep one capture per rank in each directory"
+            )
         ranks[rank] = path.name
     return ranks
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace_dir", type=Path)
     parser.add_argument("--output", type=Path, default=Path("hta-results"))
-    parser.add_argument("--gpu", action="store_true", help="Also export CUDA GPU analyses")
+    parser.add_argument(
+        "--gpu", action="store_true", help="Also export CUDA GPU analyses"
+    )
     args = parser.parse_args()
     try:
         files = rank_files(args.trace_dir)

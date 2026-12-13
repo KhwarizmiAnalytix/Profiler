@@ -309,10 +309,10 @@ void fft_instrumented(size_t n)
 // crashing the whole benchmark run) via *out_failed.
 double gpu_kernel_and_transfer_core(int n, float* h_a, float* h_b, float* h_out, bool* out_ok)
 {
-    *out_ok = false;
-    float*      d_a   = nullptr;
-    float*      d_b   = nullptr;
-    float*      d_out = nullptr;
+    *out_ok            = false;
+    float*       d_a   = nullptr;
+    float*       d_b   = nullptr;
+    float*       d_out = nullptr;
     size_t const bytes = static_cast<size_t>(n) * sizeof(float);
     if (cudaMalloc(reinterpret_cast<void**>(&d_a), bytes) != cudaSuccess)
     {

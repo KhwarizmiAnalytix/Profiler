@@ -98,11 +98,10 @@ int main(int argc, char** argv)
     }
 
     auto hotspots = session.generate_hotspot_report();
-    std::cout << kThreadCount << " worker threads x " << kIterationsEach
-              << " iterations each\n"
+    std::cout << kThreadCount << " worker threads x " << kIterationsEach << " iterations each\n"
               << "Peak tracked memory: " << peak_usage_bytes << " bytes\n"
-              << hotspots->table()
-              << "Wrote multithreaded_trace.json to " << output.string() << '\n'
+              << hotspots->table() << "Wrote multithreaded_trace.json to " << output.string()
+              << '\n'
               << "Open it in chrome://tracing or https://ui.perfetto.dev -- each "
                  "worker thread appears as its own timeline row.\n";
     return 0;

@@ -18,7 +18,9 @@ import sys
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kineto_json", help="cross_backend_golden.json from the KINETO leg")
+    parser.add_argument(
+        "kineto_json", help="cross_backend_golden.json from the KINETO leg"
+    )
     parser.add_argument("itt_json", help="cross_backend_golden.json from the ITT leg")
     args = parser.parse_args()
 
@@ -28,12 +30,16 @@ def main() -> int:
         itt = json.load(handle)
 
     if kineto == itt:
-        print(f"OK: KINETO and ITT agree on {len(kineto)} golden_* event identities/counts")
+        print(
+            f"OK: KINETO and ITT agree on {len(kineto)} golden_* event identities/counts"
+        )
         for name, count in sorted(kineto.items()):
             print(f"  - {name}: {count}")
         return 0
 
-    print("MISMATCH: KINETO and ITT golden-scenario summaries disagree", file=sys.stderr)
+    print(
+        "MISMATCH: KINETO and ITT golden-scenario summaries disagree", file=sys.stderr
+    )
     names = sorted(set(kineto) | set(itt))
     for name in names:
         k = kineto.get(name)

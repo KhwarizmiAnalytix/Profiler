@@ -112,10 +112,10 @@ struct capture_event
     // device_index/resource_id identify which device/stream/queue produced a
     // GPU-side event and stay at their construction-time defaults (CPU, -1, 0)
     // for CPU-side events.
-    uint64_t    thread_id    = 0;
+    uint64_t             thread_id    = 0;
     profiler_device_enum device_type  = profiler_device_enum::CPU;
-    int         device_index = -1;
-    int64_t     resource_id  = 0;
+    int                  device_index = -1;
+    int64_t              resource_id  = 0;
 
     // Correlation/async: kept at their source's native 64-bit width rather
     // than truncated (section 6.3 explicitly forbids truncating native

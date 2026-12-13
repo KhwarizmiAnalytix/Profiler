@@ -1,9 +1,9 @@
-# Standalone examples. example_quickstart.cpp is the integration any other
-# C++ repo should copy. Enable with -DPROFILER_ENABLE_EXAMPLES=ON.
+# Standalone examples. example_quickstart.cpp is the integration any other C++
+# repo should copy. Enable with -DPROFILER_ENABLE_EXAMPLES=ON.
 cmake_minimum_required(VERSION 3.16)
 
-set(example_sources example_quickstart.cpp example_reports.cpp example_profiling_basic.cpp
-                     example_multithreaded.cpp
+set(example_sources example_quickstart.cpp example_reports.cpp
+                    example_profiling_basic.cpp example_multithreaded.cpp
 )
 if(PROFILER_ENABLE_KINETO)
   list(APPEND example_sources example_hta.cpp)
@@ -27,8 +27,8 @@ foreach(example_source ${example_sources})
     set(_example_cxx_std 20)
   endif()
   set_target_properties(
-    ${example_name} PROPERTIES CXX_STANDARD ${_example_cxx_std} CXX_STANDARD_REQUIRED ON
-                               CXX_EXTENSIONS OFF
+    ${example_name} PROPERTIES CXX_STANDARD ${_example_cxx_std}
+                               CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF
   )
 
   target_link_libraries(${example_name} PRIVATE Profiler::Profiler)
@@ -38,7 +38,8 @@ foreach(example_source ${example_sources})
     profiler_set_target_output_directories(${example_name})
   else()
     set_target_properties(
-      ${example_name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+      ${example_name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY
+                                 "${CMAKE_BINARY_DIR}/bin"
     )
   endif()
 
@@ -52,12 +53,16 @@ foreach(example_source ${example_sources})
 
   message(STATUS "✓ Example configured: ${example_name}")
 
-  if(PROFILER_ENABLE_TESTING AND NOT example_name STREQUAL "example_profiling_basic")
+  if(PROFILER_ENABLE_TESTING AND NOT example_name STREQUAL
+                                 "example_profiling_basic"
+  )
     set(_example_work_dir "${CMAKE_CURRENT_BINARY_DIR}/${example_name}-output")
     file(MAKE_DIRECTORY "${_example_work_dir}")
     add_test(NAME ${example_name} COMMAND ${example_name})
-    set_tests_properties(${example_name} PROPERTIES
-      WORKING_DIRECTORY "${_example_work_dir}" TIMEOUT 30 LABELS "Profiler;Example")
+    set_tests_properties(
+      ${example_name} PROPERTIES WORKING_DIRECTORY "${_example_work_dir}"
+                                 TIMEOUT 30 LABELS "Profiler;Example"
+    )
   endif()
 endforeach()
 

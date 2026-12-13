@@ -33,12 +33,12 @@ enum class profiler_device_enum : std::uint8_t
 
 struct device_option
 {
-    using int_t        = int16_t;
-    int_t       index_ = -1;
+    using int_t                 = int16_t;
+    int_t                index_ = -1;
     profiler_device_enum type_{};
 
     profiler_device_enum type() const noexcept { return type_; }
-    int_t       index() const noexcept { return index_; }
+    int_t                index() const noexcept { return index_; }
 
     bool operator==(const device_option& other) const noexcept
     {

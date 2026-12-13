@@ -12,7 +12,9 @@ int main()
     {
         return 1;
     }
-    { PROFILER_SCOPE("consumer_registration_probe"); }
+    {
+        PROFILER_SCOPE("consumer_registration_probe");
+    }
     if (!session.stop())
     {
         return 1;

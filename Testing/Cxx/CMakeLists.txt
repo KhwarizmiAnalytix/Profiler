@@ -34,20 +34,25 @@ profiler_setup_gtest()
 add_executable(ProfilerCxxTests ${TestFiles})
 
 target_compile_definitions(
-  ProfilerCxxTests PRIVATE PROFILER_HAS_GTEST=1 PROFILER_GOOGLE_TEST USE_GTEST _VARIADIC_MAX=10
+  ProfilerCxxTests PRIVATE PROFILER_HAS_GTEST=1 PROFILER_GOOGLE_TEST USE_GTEST
+                           _VARIADIC_MAX=10
 )
 
-target_link_libraries(ProfilerCxxTests PRIVATE GTest::gtest_main Profiler::Profiler)
+target_link_libraries(
+  ProfilerCxxTests PRIVATE GTest::gtest_main Profiler::Profiler
+)
 
-# The real-hardware CUDA tests launch a kernel, so this source needs NVCC
-# rather than the host C++ compiler. CUDA::cudart also supplies cuda_runtime_api.h
-# to the test target; Profiler keeps that dependency private in standalone builds.
+# The real-hardware CUDA tests launch a kernel, so this source needs NVCC rather
+# than the host C++ compiler. CUDA::cudart also supplies cuda_runtime_api.h to
+# the test target; Profiler keeps that dependency private in standalone builds.
 if(PROFILER_HAS_CUDA)
   enable_language(CUDA)
-  set_source_files_properties(TestProfilerGpuRealHardware.cpp PROPERTIES LANGUAGE CUDA)
+  set_source_files_properties(
+    TestProfilerGpuRealHardware.cpp PROPERTIES LANGUAGE CUDA
+  )
   # GitHub-hosted runners install a CUDA Toolkit but do not expose a GPU, so
-  # `native` cannot be used here. sm_75 is supported by the CUDA versions in
-  # CI and emits compatible PTX for newer devices.
+  # `native` cannot be used here. sm_75 is supported by the CUDA versions in CI
+  # and emits compatible PTX for newer devices.
   set_target_properties(ProfilerCxxTests PROPERTIES CUDA_ARCHITECTURES 75)
   target_link_libraries(ProfilerCxxTests PRIVATE CUDA::cudart)
 endif()
@@ -68,7 +73,9 @@ if(NOT _profiler_torch_found)
 endif()
 
 if(CMAKE_INTERPROCEDURAL_OPTIMIZATION)
-  set_target_properties(ProfilerCxxTests PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF)
+  set_target_properties(
+    ProfilerCxxTests PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF
+  )
   target_compile_options(ProfilerCxxTests PRIVATE -fno-lto)
   target_link_options(ProfilerCxxTests PRIVATE -fno-lto)
 endif()
@@ -76,7 +83,9 @@ endif()
 set_target_properties(ProfilerCxxTests PROPERTIES FOLDER "Tests")
 
 add_test(NAME ProfilerCxxTests COMMAND ProfilerCxxTests)
-set_tests_properties(ProfilerCxxTests PROPERTIES TIMEOUT 120 LABELS "Profiler;Unit")
+set_tests_properties(
+  ProfilerCxxTests PROPERTIES TIMEOUT 120 LABELS "Profiler;Unit"
+)
 
 if(COMMAND profiler_set_target_output_directories)
   profiler_set_target_output_directories(ProfilerCxxTests)

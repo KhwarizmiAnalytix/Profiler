@@ -155,7 +155,9 @@ def find_backend_conditionals() -> list[str]:
         ):
             for macro in BACKEND_MACROS:
                 if macro in line:
-                    violations.append(f"{rel_path}:{lineno}: references {macro}: {line.strip()}")
+                    violations.append(
+                        f"{rel_path}:{lineno}: references {macro}: {line.strip()}"
+                    )
     return violations
 
 

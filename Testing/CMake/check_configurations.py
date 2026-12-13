@@ -6,7 +6,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 PROJECT = "Profiler"
 PREFIX = PROJECT.upper()
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,7 +34,7 @@ class ConfigurationTests(unittest.TestCase):
             check=False,
         )
 
-    def compiler_script(self, compiler, version, standard):
+    def compiler_script(self, compiler, version, standard) -> str:
         """Stub platform discovery while exercising the real version checks."""
         return f"""
 cmake_minimum_required(VERSION 3.24)
@@ -55,7 +54,7 @@ include("{CHECKS.as_posix()}")
 profiler_check_compiler()
 """
 
-    def test_compiler_floors(self):
+    def test_compiler_floors(self) -> None:
         """Accept each floor and reject older compilers for every standard."""
         with tempfile.TemporaryDirectory(prefix="cmake-compiler-") as directory:
             for standard in STANDARDS:
@@ -75,7 +74,7 @@ profiler_check_compiler()
                         self.assertNotEqual(result.returncode, 0)
                         self.assertIn(f"required for C++{standard}", result.stderr)
 
-    def test_repeated_include_checks_new_standard(self):
+    def test_repeated_include_checks_new_standard(self) -> None:
         """A previous successful include must not bypass a higher requirement."""
         with tempfile.TemporaryDirectory(prefix="cmake-recheck-") as directory:
             content = self.compiler_script("GNU", "10.0", 20)
@@ -88,7 +87,7 @@ profiler_check_compiler()
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("required for C++23", result.stderr)
 
-    def test_embedded_options_and_helpers(self):
+    def test_embedded_options_and_helpers(self) -> None:
         """Embedding preserves host options, probes, and helper functions."""
         with tempfile.TemporaryDirectory(prefix="cmake-host-") as directory:
             source = Path(directory)
