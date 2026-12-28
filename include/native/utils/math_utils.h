@@ -169,7 +169,9 @@ inline double safe_divide(double dividend, double divisor)
 {
     constexpr double kEpsilon = 1.0E-10;
     if ((-kEpsilon < divisor) && (divisor < kEpsilon))
+    {
         return 0.0;
+    }
     return dividend / divisor;
 }
 
@@ -181,11 +183,11 @@ inline double safe_divide(double dividend, double divisor)
  */
 inline double gibi_to_giga(double gibi)
 {
-    return gibi * ((1 << 30) / 1.0e9);
+    return gibi * ((1U << 30U) / 1.0e9);
 }
 inline double giga_to_gibi(double giga)
 {
-    return giga / ((1 << 30) / 1.0e9);
+    return giga / ((1U << 30U) / 1.0e9);
 }
 
 /**

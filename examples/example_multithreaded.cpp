@@ -1,7 +1,9 @@
 // Profile several worker threads concurrently and read back per-thread
 // attribution plus native memory tracking -- the two capabilities
 // example_quickstart.cpp and example_reports.cpp don't demonstrate.
+#include <cstdio>
 #include <cstdlib>
+#include <exception>
 #include <filesystem>
 #include <iostream>
 #include <thread>
@@ -52,6 +54,7 @@ void worker(int thread_index, profiler::memory_tracker* tracker)
 }  // namespace
 
 int main(int argc, char** argv)
+try
 {
     const std::filesystem::path output = argc > 1 ? argv[1] : "multithreaded";
     std::filesystem::create_directories(output);
@@ -105,4 +108,9 @@ int main(int argc, char** argv)
               << "Open it in chrome://tracing or https://ui.perfetto.dev -- each "
                  "worker thread appears as its own timeline row.\n";
     return 0;
+}
+catch (const std::exception& error)
+{
+    std::fprintf(stderr, "example_multithreaded: %s\n", error.what());
+    return 1;
 }

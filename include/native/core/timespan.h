@@ -99,7 +99,9 @@ public:
     uint64_t overlapped_duration_ps(const timespan& other) const
     {
         if (!overlaps(other))
+        {
             return 0;
+        }
         return std::min(end_ps(), other.end_ps()) - std::max(begin_ps(), other.begin_ps());
     }
 
@@ -115,9 +117,13 @@ public:
     bool operator<(const timespan& other) const
     {
         if (begin_ps_ < other.begin_ps_)
+        {
             return true;
+        }
         if (begin_ps_ > other.begin_ps_)
+        {
             return false;
+        }
         return duration_ps_ > other.duration_ps_;
     }
 
@@ -138,9 +144,13 @@ public:
     static bool by_duration(const timespan& a, const timespan& b)
     {
         if (a.duration_ps_ < b.duration_ps_)
+        {
             return true;
+        }
         if (a.duration_ps_ > b.duration_ps_)
+        {
             return false;
+        }
         return a.begin_ps_ < b.begin_ps_;
     }
 

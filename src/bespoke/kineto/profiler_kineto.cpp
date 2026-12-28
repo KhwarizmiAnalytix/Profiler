@@ -650,7 +650,7 @@ void enableProfiler(const profiler::profiler_impl::impl::ProfilerConfig& config,
     if (has_cpu != 0u)
     {
         auto state_info_ptr       = std::make_shared<ProfilerStateInfo>();
-        state_info_ptr->state_ptr = state_ptr;
+        state_info_ptr->state_ptr = std::move(state_ptr);
         state_info_ptr->scopes    = scopes;
         store_profiler_state_info(std::move(state_info_ptr));
     }

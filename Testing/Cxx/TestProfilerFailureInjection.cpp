@@ -30,6 +30,7 @@
 // profiler_benchmark.cpp is a separate, single-purpose process specifically
 // because of this constraint, and this file doesn't have that luxury.
 
+#include <cstdint>
 #include <exception>
 #include <memory>
 #include <stdexcept>
@@ -56,7 +57,7 @@ namespace
 class throwing_collector : public profiler_interface
 {
 public:
-    enum class fail_stage
+    enum class fail_stage : std::uint8_t
     {
         start,
         stop,
@@ -192,9 +193,9 @@ PROFILERTEST(FailureInjection, sample_series_overflow_is_bounded_and_drops_oldes
 
     // Push twice the configured bound; values are their own insertion order
     // (0..9) so which ones survived is directly observable.
-    for (double v = 0.0; v < 10.0; v += 1.0)
+    for (int i = 0; i < 10; ++i)
     {
-        analyzer.add_custom_sample("bounded_series", v);
+        analyzer.add_custom_sample("bounded_series", static_cast<double>(i));
     }
 
     EXPECT_EQ(analyzer.get_sample_count("bounded_series"), 5u);

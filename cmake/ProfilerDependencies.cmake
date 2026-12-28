@@ -92,8 +92,9 @@ function(profiler_setup_kineto)
   if(NOT _tp OR NOT EXISTS "${_tp}/kineto/libkineto/CMakeLists.txt")
     message(
       FATAL_ERROR
-        "Kineto is required for PROFILER_BACKEND=KINETO and must be vendored under "
-        "third_party/kineto. Initialize it with git submodule update --init --recursive."
+        "Kineto is required for PROFILER_BACKEND=KINETO and must be vendored \
+under " "third_party/kineto. Initialize it with git submodule update --init \
+--recursive."
     )
   endif()
   set(_kineto_src "${_tp}/kineto/libkineto")
@@ -193,8 +194,9 @@ function(profiler_setup_itt)
   if(NOT _tp OR NOT EXISTS "${_tp}/ittapi/CMakeLists.txt")
     message(
       FATAL_ERROR
-        "ittapi is required for PROFILER_BACKEND=ITT and must be vendored under "
-        "third_party/ittapi. Initialize it with git submodule update --init --recursive."
+        "ittapi is required for PROFILER_BACKEND=ITT and must be vendored \
+under " "third_party/ittapi. Initialize it with git submodule update --init \
+--recursive."
     )
   endif()
   profiler_add_dependency_subdirectory(
@@ -226,8 +228,10 @@ function(profiler_setup_gtest)
   if(NOT _tp OR NOT EXISTS "${_tp}/googletest/CMakeLists.txt")
     message(
       FATAL_ERROR
-        "GoogleTest is required for PROFILER_ENABLE_TESTING and must be vendored under "
-        "third_party/googletest. Initialize it with git submodule update --init --recursive."
+        "GoogleTest is required for PROFILER_ENABLE_TESTING and must be \
+vendored under "
+        "third_party/googletest. Initialize it with git submodule update \
+--init --recursive."
     )
   endif()
   # GoogleTest/GoogleMock don't mark every internal cross-translation-unit
@@ -266,7 +270,8 @@ function(profiler_setup_benchmark)
     message(
       FATAL_ERROR
         "Google Benchmark is required for PROFILER_ENABLE_BENCHMARKS. "
-        "Initialize third_party/benchmark with git submodule update --init --recursive."
+        "Initialize third_party/benchmark with git submodule update --init \
+--recursive."
     )
   endif()
   set(BENCHMARK_ENABLE_GTEST_TESTS OFF CACHE BOOL "" FORCE)

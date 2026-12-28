@@ -906,7 +906,7 @@ std::string profiler_report::generate_csv_row(const std::vector<std::string>& fi
     {
         if (i != 0)
         {
-            result += ",";
+            result += ',';
         }
         result += escape_csv_field(fields[i]);
     }

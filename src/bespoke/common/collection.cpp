@@ -429,7 +429,7 @@ void mark_finished(const std::shared_ptr<Result>& r)
 // not exceed 2^48 -1.
 uint64_t getForwardThreadKey(uint64_t tid, uint64_t seqNr)
 {
-    return ((tid << 48) | (seqNr & (((static_cast<uint64_t>(1)) << 48) - 1)));
+    return ((tid << 48U) | (seqNr & (((static_cast<uint64_t>(1)) << 48U) - 1)));
 }
 
 void generateForwardBackwardLink(const Result&                      profiler_result,

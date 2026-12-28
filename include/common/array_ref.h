@@ -271,7 +271,9 @@ template <typename T> std::ostream& operator<<(std::ostream& out, array_ref<T> l
     for (const auto& e : list)
     {
         if (i++ > 0)
+        {
             out << ", ";
+        }
         out << e;
     }
     out << "]";

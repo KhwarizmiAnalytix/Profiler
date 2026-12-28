@@ -14,7 +14,8 @@ set(PROFILER_BACKEND
     "KINETO"
     CACHE
       STRING
-      "Instrumentation backend: KINETO, ITT, or NONE (native CPU collection only)"
+      "Instrumentation backend: KINETO, ITT, or NONE (native CPU collection \
+only)"
 )
 set_property(CACHE PROFILER_BACKEND PROPERTY STRINGS KINETO ITT NONE)
 if(NOT PROFILER_BACKEND MATCHES "^(KINETO|ITT|NONE)$")
@@ -41,7 +42,8 @@ unset(_profiler_gpu_default)
 if(NOT PROFILER_GPU_BACKEND MATCHES "^(none|cuda|hip)$")
   message(
     FATAL_ERROR
-      "PROFILER_GPU_BACKEND must be none, cuda, or hip (Metal support was removed)"
+      "PROFILER_GPU_BACKEND must be none, cuda, or hip (Metal support was \
+removed)"
   )
 endif()
 
@@ -56,10 +58,9 @@ if(DEFINED BUILD_TESTING AND NOT BUILD_TESTING)
   set(PROFILER_ENABLE_TESTING OFF)
 endif()
 option(PROFILER_ENABLE_EXAMPLES "Build Profiler example programs" OFF)
-option(
-  PROFILER_ENABLE_BENCHMARKS
-  "Build the profiler_benchmark overhead-measurement tool (docs/benchmarking.md)"
-  OFF
+option(PROFILER_ENABLE_BENCHMARKS
+       "Build the profiler_benchmark overhead-measurement tool \
+(docs/benchmarking.md)" OFF
 )
 option(PROFILER_ENABLE_LIBTORCH "Enable LibTorch in ProfilerCxxTests" OFF)
 option(PROFILER_ENABLE_INSTALL "Install headers and CMake package"
@@ -106,9 +107,9 @@ mark_as_advanced(PROFILER_CACHE_BACKEND)
 
 set(PROFILER_SANITIZER
     ""
-    CACHE
-      STRING
-      "Sanitizer(s) to build with (GCC/Clang), e.g. address, undefined, address,undefined, thread"
+    CACHE STRING
+          "Sanitizer(s) to build with (GCC/Clang), e.g. address, undefined, \
+address,undefined, thread"
 )
 
 set(PROFILER_CXX_STANDARD "20" CACHE STRING "C++ standard: 20 or 23")
@@ -119,8 +120,8 @@ endif()
 
 set(PROFILER_THIRD_PARTY_DIR
     ""
-    CACHE
-      PATH
-      "Directory containing vendored fmt/, kineto/, ittapi/, googletest/, benchmark/ sources; \
+    CACHE PATH
+          "Directory containing vendored fmt/, kineto/, ittapi/, googletest/, \
+benchmark/ sources; \
 defaults to <repo>/third_party when unset"
 )

@@ -53,7 +53,7 @@ struct ITTMethods : public ProfilerStubs
 
 struct RegisterITTMethods
 {
-    RegisterITTMethods()
+    RegisterITTMethods() noexcept
     {
         static ITTMethods methods;
         registerITTMethods(&methods);

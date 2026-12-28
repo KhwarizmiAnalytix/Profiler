@@ -136,7 +136,7 @@ PROFILERTEST(MathUtils, gibibytes_per_second_matches_manual_computation)
 {
     using profiler::profiler_impl::gibibytes_per_second;
     // 1 GiB transferred in 1e9 ns (1 second) is ~1 GiB/s.
-    const double bytes = static_cast<double>(1ull << 30);
+    const double bytes = static_cast<double>(1ULL << 30U);
     EXPECT_NEAR(gibibytes_per_second(bytes, 1e9), 1.0, 1e-6);
 }
 

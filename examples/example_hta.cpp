@@ -1,6 +1,8 @@
 // CPU Kineto capture with iteration and rank metadata for Holistic Trace Analysis.
 // See docs/hta.md for CUDA capture requirements and offline analysis.
 #include <cmath>
+#include <cstdio>
+#include <exception>
 #include <filesystem>
 #include <iostream>
 #include <string>
@@ -22,6 +24,7 @@ double compute()
 }  // namespace
 
 int main(int argc, char** argv)
+try
 {
     const std::filesystem::path output = argc > 1 ? argv[1] : "traces/hta";
     std::filesystem::create_directories(output);
@@ -61,4 +64,9 @@ int main(int argc, char** argv)
     std::cout
         << "CPU-only capture: inspect operators with HTA; GPU analyses require CUDA activities.\n";
     return 0;
+}
+catch (const std::exception& error)
+{
+    std::fprintf(stderr, "example_hta: %s\n", error.what());
+    return 1;
 }

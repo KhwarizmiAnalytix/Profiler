@@ -330,7 +330,7 @@ PROFILERTEST(Profiler, heavy_function_comprehensive_computational_profiling)
             EXPECT_GT(pi_estimate, 3.0);
             EXPECT_LT(pi_estimate, 3.3);
 
-            std::cout << "Monte Carlo Pi estimate: " << pi_estimate << std::endl;
+            std::cout << "Monte Carlo Pi estimate: " << pi_estimate << '\n';
         }
 
         // Test 4: FFT simulation profiling
@@ -352,6 +352,7 @@ PROFILERTEST(Profiler, heavy_function_comprehensive_computational_profiling)
 
             std::vector<std::thread> workers;
             const int                num_threads = 4;
+            workers.reserve(num_threads);
 
             for (int i = 0; i < num_threads; ++i)
             {

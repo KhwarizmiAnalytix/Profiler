@@ -75,15 +75,17 @@ function(profiler_keep_static_registrations target)
     )
   elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(
-      ${target}
-      INTERFACE
-      "$<BUILD_INTERFACE:SHELL:-Wl,--whole-archive $<TARGET_FILE:${target}> -Wl,--no-whole-archive>"
+      ${target} INTERFACE
+      "$<BUILD_INTERFACE:SHELL:-Wl,--whole-archive $<TARGET_FILE:${target}> \
+-Wl,--no-whole-archive>"
     )
   else()
     message(
       WARNING
-        "${target}: static build on ${CMAKE_CXX_COMPILER_ID} has no known whole-archive "
-        "flag here -- consumers that don't reference gpu/host/python tracer or CUDA/ITT "
+        "${target}: static build on ${CMAKE_CXX_COMPILER_ID} has no known \
+whole-archive "
+        "flag here -- consumers that don't reference gpu/host/python tracer or \
+CUDA/ITT "
         "stub registration symbols directly may silently lose that capability. "
         "See cmake/ProfilerLinking.cmake."
     )

@@ -612,7 +612,8 @@ if(PROFILER_ENABLE_INSTALL)
       CONTENT
         "set_property(TARGET Profiler::Profiler APPEND PROPERTY
     INTERFACE_LINK_LIBRARIES \"${_profiler_static_link_libs}\")
-$<$<BOOL:${_profiler_static_third_party_includes}>:set_property(TARGET Profiler::Profiler APPEND PROPERTY
+$<$<BOOL:${_profiler_static_third_party_includes}>:set_property(TARGET \
+Profiler::Profiler APPEND PROPERTY
     INTERFACE_INCLUDE_DIRECTORIES \"${_profiler_static_third_party_includes}\")
 >"
     )

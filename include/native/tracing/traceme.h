@@ -89,7 +89,7 @@ inline int64_t get_current_time_nanos()
  * **Performance Impact**: Lower levels (CRITICAL) have minimal overhead,
  * while higher levels (VERBOSE) may capture more events with increased overhead.
  */
-enum class traceme_level_enum
+enum class traceme_level_enum : std::uint8_t
 {
     CRITICAL = 1,  ///< Default level for user instrumentation and critical operations
     INFO     = 2,  ///< High-level program execution details (expensive operations, major steps)

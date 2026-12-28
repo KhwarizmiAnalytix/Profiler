@@ -1,5 +1,7 @@
 """Regression checks for compiler requirements and CMake host integration."""
 
+from __future__ import annotations
+
 import shutil
 import subprocess
 import tempfile
@@ -10,7 +12,7 @@ PROJECT = "Profiler"
 PREFIX = PROJECT.upper()
 ROOT = Path(__file__).resolve().parents[2]
 CHECKS = ROOT / "cmake/ProfilerChecks.cmake"
-CMAKE = shutil.which("cmake")
+CMAKE = shutil.which("cmake") or ""
 STANDARDS = (20, 23)
 FLOORS = {
     17: {"GNU": "9.1", "Clang": "9.0", "AppleClang": "11.0", "MSVC": "19.14"},
@@ -23,7 +25,9 @@ FLOORS = {
 class ConfigurationTests(unittest.TestCase):
     """Exercise failure paths without installing obsolete compilers."""
 
-    def run_script(self, directory, content):
+    def run_script(
+        self, directory: Path | str, content: str
+    ) -> subprocess.CompletedProcess[str]:
         """Run an isolated CMake script and capture its diagnostic output."""
         script = Path(directory) / "check.cmake"
         script.write_text(content, encoding="utf-8")
@@ -34,7 +38,7 @@ class ConfigurationTests(unittest.TestCase):
             check=False,
         )
 
-    def compiler_script(self, compiler, version, standard) -> str:
+    def compiler_script(self, compiler: str, version: str, standard: int) -> str:
         """Stub platform discovery while exercising the real version checks."""
         return f"""
 cmake_minimum_required(VERSION 3.24)

@@ -125,7 +125,7 @@ public:
      *
      * @return true if enabled, false if disabled
      */
-    static bool is_enabled() { return generation_.load(std::memory_order_acquire) & 1; }
+    static bool is_enabled() { return generation_.load(std::memory_order_acquire) % 2 != 0; }
 
 private:
     annotation_stack() = default;

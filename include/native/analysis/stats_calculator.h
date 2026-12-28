@@ -124,7 +124,9 @@ public:
         {
             *stream << "count=" << count_ << " curr=" << newest_;
             if (count_ > 1)
+            {
                 *stream << "(all same)";
+            }
         }
         else
         {

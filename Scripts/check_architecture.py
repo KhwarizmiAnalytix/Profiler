@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Phase 6.A architecture checks (design-review.md section 7, Phase 6):
 
   "Add architecture checks forbidding public/backend dependency leakage and

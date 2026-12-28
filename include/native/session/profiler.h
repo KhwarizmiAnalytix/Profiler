@@ -109,7 +109,7 @@ struct profiler_options
     /**
      * @brief Output format options for profiling reports
      */
-    enum class output_format_enum : int
+    enum class output_format_enum : std::uint8_t
     {
         CONSOLE,    ///< Human-readable console output
         FILE,       ///< Plain text file output

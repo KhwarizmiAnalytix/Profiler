@@ -14,6 +14,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <exception>
 #include <iostream>
 #include <random>
 #include <vector>
@@ -93,7 +95,9 @@ void merge_sort(std::vector<double>& arr, size_t left, size_t right)
     PROFILER_PROFILE_SCOPE("merge_sort");
 
     if (left >= right)
+    {
         return;
+    }
 
     size_t mid = left + (right - left) / 2;
 
@@ -117,9 +121,13 @@ void merge_sort(std::vector<double>& arr, size_t left, size_t right)
     }
 
     while (i <= mid)
+    {
         temp[k++] = arr[i++];
+    }
     while (j <= right)
+    {
         temp[k++] = arr[j++];
+    }
 
     for (size_t idx = 0; idx < temp.size(); ++idx)
     {
@@ -141,7 +149,7 @@ void merge_sort(std::vector<double>& arr, size_t left, size_t right)
  */
 void example_native_profiler()
 {
-    std::cout << "\n=== Example 1: Native Profiler ===" << std::endl;
+    std::cout << "\n=== Example 1: Native Profiler ===\n";
 
     // Configure profiler options
     profiler_options opts;
@@ -154,7 +162,7 @@ void example_native_profiler()
     profiler_session session(opts);
     session.start();
 
-    std::cout << "✓ Native profiler started" << std::endl;
+    std::cout << "✓ Native profiler started\n";
 
     // Profile matrix operations
     {
@@ -167,7 +175,7 @@ void example_native_profiler()
         auto result = matrix_multiply(matrix_a, matrix_b);
 
         std::cout << "  Matrix multiplication completed (" << matrix_size << "x" << matrix_size
-                  << ")" << std::endl;
+                  << ")\n";
     }
 
     // Profile sorting operations
@@ -188,7 +196,7 @@ void example_native_profiler()
 
         merge_sort(test_data, 0, test_data.size() - 1);
 
-        std::cout << "  Sorting completed (" << array_size << " elements)" << std::endl;
+        std::cout << "  Sorting completed (" << array_size << " elements)\n";
     }
 
     // Stop profiling
@@ -198,11 +206,11 @@ void example_native_profiler()
     std::string const output_file = "native_profile.json";
     session.write_chrome_trace(output_file);
 
-    std::cout << "✓ Native profiler stopped" << std::endl;
-    std::cout << "✓ Trace saved to: " << output_file << std::endl;
-    std::cout << "\nVisualization:" << std::endl;
-    std::cout << "  1. Chrome DevTools: chrome://tracing" << std::endl;
-    std::cout << "  2. Perfetto UI: https://ui.perfetto.dev" << std::endl;
+    std::cout << "✓ Native profiler stopped\n";
+    std::cout << "✓ Trace saved to: " << output_file << '\n';
+    std::cout << "\nVisualization:\n";
+    std::cout << "  1. Chrome DevTools: chrome://tracing\n";
+    std::cout << "  2. Perfetto UI: https://ui.perfetto.dev\n";
 }
 
 // ============================================================================
@@ -219,7 +227,7 @@ void example_native_profiler()
  */
 void example_kineto_profiler()
 {
-    std::cout << "\n=== Example 2: Kineto Profiler ===" << std::endl;
+    std::cout << "\n=== Example 2: Kineto Profiler ===\n";
 
     profiler::capture_config config;
     config.backend    = profiler::capture_backend::kineto;
@@ -227,11 +235,11 @@ void example_kineto_profiler()
     profiler::capture cap(config);
     if (!cap.prepare() || !cap.start())
     {
-        std::cout << "✗ Kineto capture did not start" << std::endl;
+        std::cout << "✗ Kineto capture did not start\n";
         return;
     }
 
-    std::cout << "✓ Kineto profiler started" << std::endl;
+    std::cout << "✓ Kineto profiler started\n";
 
     {
         PROFILER_RECORD_USER_SCOPE("kineto_workload");
@@ -243,18 +251,18 @@ void example_kineto_profiler()
         auto result = matrix_multiply(matrix_a, matrix_b);
         (void)result;
 
-        std::cout << "  Workload completed" << std::endl;
+        std::cout << "  Workload completed\n";
     }
 
     auto              kineto_result = cap.stop();
     std::string const kineto_file   = "kineto_only_trace.json";
     if (kineto_result && kineto_result->save(kineto_file))
     {
-        std::cout << "✓ Kineto trace saved to: " << kineto_file << std::endl;
+        std::cout << "✓ Kineto trace saved to: " << kineto_file << '\n';
     }
     else
     {
-        std::cout << "✗ Kineto produced no result" << std::endl;
+        std::cout << "✗ Kineto produced no result\n";
     }
 }
 
@@ -274,7 +282,7 @@ void example_kineto_profiler()
  */
 void example_itt_profiler()
 {
-    std::cout << "\n=== Example 3: ITT Profiler ===" << std::endl;
+    std::cout << "\n=== Example 3: ITT Profiler ===\n";
 
     profiler::capture_config cap_config;
     cap_config.backend    = profiler::capture_backend::itt;
@@ -283,12 +291,12 @@ void example_itt_profiler()
     const bool        itt_started = cap.start();
     if (!itt_started)
     {
-        std::cout << "✗ ITT capture did not start" << std::endl;
-        std::cout << "  Falling back to the native profiler only" << std::endl;
+        std::cout << "✗ ITT capture did not start\n";
+        std::cout << "  Falling back to the native profiler only\n";
     }
     else
     {
-        std::cout << "✓ ITT profiler started" << std::endl;
+        std::cout << "✓ ITT profiler started\n";
     }
 
     // Start the native profiler for JSON export
@@ -299,7 +307,7 @@ void example_itt_profiler()
     profiler_session session(opts);
     session.start();
 
-    std::cout << "✓ Profiling started" << std::endl;
+    std::cout << "✓ Profiling started\n";
 
     // Profile with both ITT and the native profiler
     {
@@ -318,7 +326,7 @@ void example_itt_profiler()
             (void)result;
         }
 
-        std::cout << "  Workload completed" << std::endl;
+        std::cout << "  Workload completed\n";
     }
 
     // Stop profiling
@@ -332,15 +340,14 @@ void example_itt_profiler()
     std::string const output_file = "itt_trace.json";
     session.write_chrome_trace(output_file);
 
-    std::cout << "✓ Profiling stopped" << std::endl;
-    std::cout << "✓ Native trace saved to: " << output_file << std::endl;
+    std::cout << "✓ Profiling stopped\n";
+    std::cout << "✓ Native trace saved to: " << output_file << '\n';
 
     if (itt_started)
     {
-        std::cout << "\nVTune Integration:" << std::endl;
-        std::cout << "  Run with VTune: vtune -collect hotspots -app ./example_profiling_basic"
-                  << std::endl;
-        std::cout << "  View results: vtune-gui" << std::endl;
+        std::cout << "\nVTune Integration:\n";
+        std::cout << "  Run with VTune: vtune -collect hotspots -app ./example_profiling_basic\n";
+        std::cout << "  View results: vtune-gui\n";
     }
 }
 
@@ -353,10 +360,11 @@ void example_itt_profiler()
 // ============================================================================
 
 int main()
+try
 {
-    std::cout << "============================================" << std::endl;
-    std::cout << "Profiler examples" << std::endl;
-    std::cout << "============================================" << std::endl;
+    std::cout << "============================================\n";
+    std::cout << "Profiler examples\n";
+    std::cout << "============================================\n";
 
     // Example 1: Native Profiler
     profiler::examples::example_native_profiler();
@@ -365,21 +373,26 @@ int main()
     // Example 2: Kineto Profiler
     profiler::examples::example_kineto_profiler();
 #else
-    std::cout << "\n=== Example 2: Kineto Profiler ===" << std::endl;
-    std::cout << "✗ Kineto not available (PROFILER_HAS_KINETO=0)" << std::endl;
+    std::cout << "\n=== Example 2: Kineto Profiler ===\n";
+    std::cout << "✗ Kineto not available (PROFILER_HAS_KINETO=0)\n";
 #endif
 
 #if PROFILER_HAS_ITT
     // Example 3: ITT Profiler
     profiler::examples::example_itt_profiler();
 #else
-    std::cout << "\n=== Example 3: ITT Profiler ===" << std::endl;
-    std::cout << "✗ ITT not available (PROFILER_HAS_ITT=0)" << std::endl;
+    std::cout << "\n=== Example 3: ITT Profiler ===\n";
+    std::cout << "✗ ITT not available (PROFILER_HAS_ITT=0)\n";
 #endif
 
-    std::cout << "\n============================================" << std::endl;
-    std::cout << "All examples completed!" << std::endl;
-    std::cout << "============================================" << std::endl;
+    std::cout << "\n============================================\n";
+    std::cout << "All examples completed!\n";
+    std::cout << "============================================\n";
 
     return 0;
+}
+catch (const std::exception& error)
+{
+    std::fprintf(stderr, "example_profiling_basic: %s\n", error.what());
+    return 1;
 }

@@ -320,7 +320,8 @@ private:
     const thread_local static int32_t thread_id =
         thread_counter.fetch_add(1, std::memory_order_relaxed);
     thread_local static uint32_t per_thread_activity_id = 0;
-    return static_cast<int64_t>(thread_id) << 32 | per_thread_activity_id++;
+    return static_cast<int64_t>(
+        (static_cast<uint64_t>(thread_id) << 32U) | uint64_t{per_thread_activity_id++});
 }
 
 }  // namespace profiler

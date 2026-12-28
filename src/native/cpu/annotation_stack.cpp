@@ -140,6 +140,16 @@ const std::vector<int64_t>& annotation_stack::get_scope_range_ids()
     return *vec;
 }
 
+namespace
+{
+// Enabling rounds up to odd; disabling rounds up to even.
+int next_generation(int generation, bool enable)
+{
+    bool const is_odd = generation % 2 != 0;
+    return is_odd == enable ? generation : generation + 1;
+}
+}  // namespace
+
 void annotation_stack::enable(bool enable)
 {
     int generation = generation_.load(std::memory_order_relaxed);
@@ -148,7 +158,7 @@ void annotation_stack::enable(bool enable)
     // If enable is true, set the LSB to 1 (odd = enabled)
     // If enable is false, increment and clear the LSB (even = disabled)
     while (!generation_.compare_exchange_weak(
-        generation, enable ? (generation | 1) : ((generation + 1) & ~1), std::memory_order_release))
+        generation, next_generation(generation, enable), std::memory_order_release))
     {
         // Retry if another thread modified generation
     }

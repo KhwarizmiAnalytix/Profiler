@@ -265,7 +265,7 @@ protected:
 
 template <typename T, size_t kBlockSize> class LockFreeQueue;
 
-template <typename T, size_t kBlockSize = 1 << 16 /* 64 KiB */>
+template <typename T, size_t kBlockSize = 1U << 16U /* 64 KiB */>
 class BlockedQueue final : public QueueBaseInternal::blocked_queue_base<T, kBlockSize, false>
 {
     using Block = QueueBaseInternal::InternalBlock<T, kBlockSize>;
@@ -373,7 +373,7 @@ public:
     Iterator end() { return Iterator(this, this->end_block_, this->get_end()); }
 };
 
-template <typename T, size_t kBlockSize = 1 << 16 /* 64 KiB */>
+template <typename T, size_t kBlockSize = 1U << 16U /* 64 KiB */>
 class LockFreeQueue final : public QueueBaseInternal::blocked_queue_base<T, kBlockSize, true>
 {
     using Block = QueueBaseInternal::InternalBlock<T, kBlockSize>;

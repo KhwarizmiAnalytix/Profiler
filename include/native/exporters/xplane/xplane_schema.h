@@ -52,7 +52,7 @@ namespace profiler
 inline void HashCombine(std::size_t& seed, std::size_t hash)
 {
     // From Boost's hash_combine
-    seed ^= hash + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+    seed ^= hash + 0x9e3779b9U + (seed << 6U) + (seed >> 2U);
 }
 
 template <typename T> std::size_t HashOf(const T& val)
@@ -620,7 +620,7 @@ public:
 
 private:
     explicit XFlow(uint64_t encoded) { encoded_.whole = encoded; }
-    static constexpr uint64_t                 kFlowMask = (1ULL << 56) - 1;
+    static constexpr uint64_t                 kFlowMask = (1ULL << 56U) - 1;
     PROFILER_API static std::atomic<uint64_t> next_flow_id_;
 
     union

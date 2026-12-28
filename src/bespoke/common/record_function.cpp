@@ -430,7 +430,7 @@ std::mt19937::result_type sampler_seed() noexcept
 {
     const auto ticks =
         static_cast<std::uint64_t>(std::chrono::steady_clock::now().time_since_epoch().count());
-    return static_cast<std::mt19937::result_type>(ticks ^ (ticks >> 32) ^ 0x9E3779B9u);
+    return static_cast<std::mt19937::result_type>(ticks ^ (ticks >> 32U) ^ 0x9E3779B9u);
 }
 
 LocalCallbackManager& LocalCallbackManager::get()

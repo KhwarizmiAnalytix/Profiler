@@ -137,9 +137,13 @@ public:
         int64_t activity_id() const
         {
             if (is_start())
+            {
                 return -end_time;
+            }
             if (is_end())
+            {
                 return -start_time;
+            }
             return 1;  // complete
         }
 

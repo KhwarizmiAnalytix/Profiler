@@ -25,8 +25,8 @@ function(profiler_check_compiler)
     # estimate — verify against CI before relying on it.
     set(_profiler_checks_min_appleclang 15.0)
     # /std:c++23preview from VS 17.0 (19.30); stable /std:c++23 only in very
-    # recent toolsets.
-    # https://learn.microsoft.com/en-us/cpp/build/reference/std-specify-language-standard-version
+    # recent toolsets. See "/std (Specify Language Standard Version)" in the
+    # MSVC documentation.
     set(_profiler_checks_min_msvc 19.34)
   elseif(_profiler_checks_min_standard STREQUAL "20")
     # -std=c++20 (previously only -std=c++2a).
@@ -38,7 +38,7 @@ function(profiler_check_compiler)
     # (AppleClang 14) accepts it — 13 is a conservative floor pending CI
     # confirmation.
     set(_profiler_checks_min_appleclang 13.0)
-    # https://devblogs.microsoft.com/cppblog/msvc-cpp20-and-the-std-cpp20-switch/
+    # See "MSVC C++20 and the /std:c++20 Switch" on the Microsoft C++ blog.
     set(_profiler_checks_min_msvc 19.29)
   else()
     # C++17 baseline. Floor is set by <filesystem> (used unconditionally by
@@ -65,9 +65,8 @@ function(profiler_check_compiler)
      AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS _profiler_checks_min_gcc
   )
     message(
-      FATAL_ERROR
-        "GCC ${_profiler_checks_min_gcc} or later is required for C++${_profiler_checks_min_standard}. "
-        "Found: ${CMAKE_CXX_COMPILER_VERSION}"
+      FATAL_ERROR "GCC ${_profiler_checks_min_gcc} or later is required for \
+C++${_profiler_checks_min_standard}. " "Found: ${CMAKE_CXX_COMPILER_VERSION}"
     )
   endif()
 
@@ -76,8 +75,8 @@ function(profiler_check_compiler)
   )
     message(
       FATAL_ERROR
-        "LLVM Clang ${_profiler_checks_min_clang} or later is required for C++${_profiler_checks_min_standard}. "
-        "Found: ${CMAKE_CXX_COMPILER_VERSION}"
+        "LLVM Clang ${_profiler_checks_min_clang} or later is required for \
+C++${_profiler_checks_min_standard}. " "Found: ${CMAKE_CXX_COMPILER_VERSION}"
     )
   endif()
 
@@ -87,7 +86,8 @@ function(profiler_check_compiler)
   )
     message(
       FATAL_ERROR
-        "Apple Clang ${_profiler_checks_min_appleclang} or later is required for C++${_profiler_checks_min_standard}. "
+        "Apple Clang ${_profiler_checks_min_appleclang} or later is required \
+for C++${_profiler_checks_min_standard}. "
         "Found: ${CMAKE_CXX_COMPILER_VERSION}"
     )
   endif()
@@ -96,9 +96,8 @@ function(profiler_check_compiler)
      AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS _profiler_checks_min_msvc
   )
     message(
-      FATAL_ERROR
-        "MSVC ${_profiler_checks_min_msvc} or later is required for C++${_profiler_checks_min_standard}. "
-        "Found: ${CMAKE_CXX_COMPILER_VERSION}"
+      FATAL_ERROR "MSVC ${_profiler_checks_min_msvc} or later is required for \
+C++${_profiler_checks_min_standard}. " "Found: ${CMAKE_CXX_COMPILER_VERSION}"
     )
   endif()
 
@@ -127,7 +126,8 @@ function(profiler_enable_checks target)
     else()
       message(
         WARNING
-          "PROFILER_ENABLE_CLANG_TIDY=ON but clang-tidy was not found — check skipped"
+          "PROFILER_ENABLE_CLANG_TIDY=ON but clang-tidy was not found — check \
+skipped"
       )
     endif()
   endif()
@@ -139,7 +139,8 @@ function(profiler_enable_checks target)
         ${target}
         PROPERTIES
           CXX_CPPCHECK
-          "${PROFILER_CPPCHECK_EXECUTABLE};--enable=warning,style,performance,portability;\
+          "${PROFILER_CPPCHECK_EXECUTABLE};--enable=warning,style,performance,\
+portability;\
 --suppress=missingIncludeSystem;--inline-suppr;--error-exitcode=1"
       )
       message(
@@ -148,7 +149,8 @@ function(profiler_enable_checks target)
     else()
       message(
         WARNING
-          "PROFILER_ENABLE_CPPCHECK=ON but cppcheck was not found — check skipped"
+          "PROFILER_ENABLE_CPPCHECK=ON but cppcheck was not found — check \
+skipped"
       )
     endif()
   endif()
@@ -172,7 +174,8 @@ function(profiler_enable_checks target)
     else()
       message(
         WARNING
-          "PROFILER_ENABLE_IWYU=ON but include-what-you-use was not found — check skipped"
+          "PROFILER_ENABLE_IWYU=ON but include-what-you-use was not found — \
+check skipped"
       )
     endif()
   endif()

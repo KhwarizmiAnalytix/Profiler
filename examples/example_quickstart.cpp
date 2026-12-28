@@ -4,6 +4,8 @@
  */
 
 #include <cmath>
+#include <cstdio>
+#include <exception>
 #include <iostream>
 
 #include "profiler.h"
@@ -25,6 +27,7 @@ double busy_work(int n)
 }  // namespace
 
 int main()
+try
 {
     profiler::session session;
     if (!session.start())
@@ -59,4 +62,9 @@ int main()
     std::cout << "checksum=" << total << "\n";
     std::cout << "Wrote " << path << " — open in chrome://tracing or https://ui.perfetto.dev\n";
     return 0;
+}
+catch (const std::exception& error)
+{
+    std::fprintf(stderr, "example_quickstart: %s\n", error.what());
+    return 1;
 }

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Phase 6.C (design-review.md section 7, Phase 6 / section 8's "CPU
 conformance" row): diff the normalized golden-scenario summaries produced by
 Testing/Cxx/TestCrossBackendGoldenScenario.cpp's KINETO and ITT legs
@@ -31,7 +30,8 @@ def main() -> int:
 
     if kineto == itt:
         print(
-            f"OK: KINETO and ITT agree on {len(kineto)} golden_* event identities/counts"
+            f"OK: KINETO and ITT agree on {len(kineto)} golden_* event "
+            f"identities/counts"
         )
         for name, count in sorted(kineto.items()):
             print(f"  - {name}: {count}")

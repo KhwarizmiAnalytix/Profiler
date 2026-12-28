@@ -1,5 +1,7 @@
 // Generate every native report format from one capture.
 #include <cmath>
+#include <cstdio>
+#include <exception>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -21,6 +23,7 @@ double compute()
 }  // namespace
 
 int main(int argc, char** argv)
+try
 {
     const std::filesystem::path output = argc > 1 ? argv[1] : "reports";
     std::filesystem::create_directories(output);
@@ -69,4 +72,9 @@ int main(int argc, char** argv)
                  "report.xml and hotspots.txt to "
               << output.string() << '\n';
     return 0;
+}
+catch (const std::exception& error)
+{
+    std::fprintf(stderr, "example_reports: %s\n", error.what());
+    return 1;
 }

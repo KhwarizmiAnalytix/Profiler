@@ -19,6 +19,8 @@ Usage:
     python Scripts/setup.py config.build.test.gcc.release
 """
 
+from __future__ import annotations
+
 import glob
 import importlib.util
 import os
@@ -29,20 +31,24 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 try:
     import colorama
-    from colorama import Fore, Style
 
     colorama.init()
-except ImportError:  # Windows CLI smoke and some CI jobs skip pip install
-
-    class Fore:  # pylint: disable=too-few-public-methods
-        BLUE = CYAN = GREEN = YELLOW = RED = WHITE = ""
-
-    class Style:  # pylint: disable=too-few-public-methods
-        RESET_ALL = ""
+except ImportError:  # Windows CLI smoke and some CI jobs skip pip install.
+    STATUS_COLORS: dict[str, str] = {}
+    DEFAULT_COLOR = RESET_COLOR = ""
+else:
+    STATUS_COLORS = {
+        "INFO": colorama.Fore.BLUE,
+        "SUCCESS": colorama.Fore.GREEN,
+        "ERROR": colorama.Fore.RED,
+        "WARNING": colorama.Fore.YELLOW,
+    }
+    DEFAULT_COLOR = colorama.Fore.WHITE
+    RESET_COLOR = colorama.Style.RESET_ALL
 
 
 from helpers import (
@@ -109,7 +115,7 @@ class SummaryReporter:
     """Generate and display summary reports for various analysis tools."""
 
     def __init__(self) -> None:
-        self.reports = {}
+        self.reports: dict[str, dict[str, Any]] = {}
 
     def add_cppcheck_report(self, log_file: str, exit_code: int) -> None:
         if not os.path.exists(log_file):
@@ -260,7 +266,7 @@ class SummaryReporter:
             self._display_tool_summary(tool, report)
         print_status("=" * 80, "INFO")
 
-    def _display_tool_summary(self, tool: str, report: dict) -> None:
+    def _display_tool_summary(self, tool: str, report: dict[str, Any]) -> None:
         tool_name = tool.upper()
         if report["status"] == "not_run":
             print_status(f"{tool_name}: Not executed", "INFO")
@@ -310,12 +316,14 @@ class SummaryReporter:
             )
             if report.get("total_functions", 0) > 0:
                 print_status(
-                    f"Function Coverage: {report.get('function_coverage_percent', 0.0):.2f}%",
+                    f"Function Coverage: "
+                    f"{report.get('function_coverage_percent', 0.0):.2f}%",
                     "INFO",
                 )
             if report.get("total_regions", 0) > 0:
                 print_status(
-                    f"Region Coverage:   {report.get('region_coverage_percent', 0.0):.2f}%",
+                    f"Region Coverage:   "
+                    f"{report.get('region_coverage_percent', 0.0):.2f}%",
                     "INFO",
                 )
             report_file = report.get("report_file", "")
@@ -389,7 +397,8 @@ def check_xcode_availability() -> bool:
         )
         if "command line tools instance" in stderr_output:
             print_status(
-                "Xcode Command Line Tools found, but full Xcode is required for Xcode generator",
+                "Xcode Command Line Tools found, but full Xcode is required for "
+                "Xcode generator",
                 "WARNING",
             )
         else:
@@ -404,17 +413,11 @@ def check_xcode_availability() -> bool:
 
 
 def print_status(message: str, status: str = "INFO", end: str = "\n") -> None:
-    status_colors = {
-        "INFO": Fore.BLUE,
-        "SUCCESS": Fore.GREEN,
-        "ERROR": Fore.RED,
-        "WARNING": Fore.YELLOW,
-    }
-    color = status_colors.get(status, Fore.WHITE)
-    print(f"{color}[{status}]{Style.RESET_ALL} {message}", end=end)
+    color = STATUS_COLORS.get(status, DEFAULT_COLOR)
+    print(f"{color}[{status}]{RESET_COLOR} {message}", end=end)
 
 
-def debug_print(message) -> None:
+def debug_print(message: str) -> None:
     if DEBUG_FLAG:
         print(message)
 
@@ -423,7 +426,8 @@ class ProfilerFlags:
     """Maps setup.py dotted tokens to Profiler's PROFILER_* CMake cache variables.
 
     Scoped 1:1 to the options CMakeLists.txt actually defines -- Profiler is a
-    single flat CMake target, with no --project.* scoping. Two independent selectors ARE real
+    single flat CMake target, with no --project.* scoping. Two independent selectors ARE
+    real
     here though: PROFILER_BACKEND (Kineto vs. Intel ITT instrumentation) and
     PROFILER_GPU_BACKEND (none/cuda/hip/metal), both plain `set(... CACHE
     STRING ...)` variables in CMakeLists.txt.
@@ -432,7 +436,7 @@ class ProfilerFlags:
     OFF = "OFF"
     ON = "ON"
 
-    def __init__(self, arg_list) -> None:
+    def __init__(self, arg_list: list[str]) -> None:
         self.requested_build_type = next(
             (
                 cli_helper.canonical_build_type(arg)
@@ -476,18 +480,24 @@ class ProfilerFlags:
             "build the Profiler test suite (PROFILER_ENABLE_TESTING; default ON)",
             "build Profiler example programs",
             "link LibTorch into ProfilerCxxTests when found",
-            "install headers, library, and CMake package (default: ON for standalone builds)",
+            "install headers, library, and CMake package (default: ON for standalone "
+            "builds)",
             "fail configure if CUDA was requested but not found",
             "fail configure if NVTX is missing",
             "enable code coverage instrumentation",
-            "build with sanitizer support: --sanitizer.address, .undefined, .thread, .memory, .leak (combinable, e.g. --sanitizer.address --sanitizer.undefined)",
+            "build with sanitizer support: --sanitizer.address, .undefined, .thread, "
+            ".memory, .leak (combinable, e.g. --sanitizer.address "
+            "--sanitizer.undefined)",
             "C++ standard: cxx11, cxx14, cxx17, cxx20, cxx23",
-            "instrumentation backend: --backend.kineto (default), --backend.itt, --backend.none",
+            "instrumentation backend: --backend.kineto (default), --backend.itt, "
+            "--backend.none",
             "GPU backend: --gpu.none (default), --gpu.cuda, --gpu.hip, or --gpu.metal",
             "enable cppcheck static analysis",
-            "run clang-tidy on Profiler sources during compilation (PROFILER_ENABLE_CLANG_TIDY)",
+            "run clang-tidy on Profiler sources during compilation "
+            "(PROFILER_ENABLE_CLANG_TIDY)",
             "run include-what-you-use on Profiler sources (PROFILER_ENABLE_IWYU)",
-            "build the overhead-measurement benchmark tool (PROFILER_ENABLE_BENCHMARKS)",
+            "build the overhead-measurement benchmark tool "
+            "(PROFILER_ENABLE_BENCHMARKS)",
             "run codespell spell-checker on source files after the build",
             "run the test suite under Valgrind memcheck (PROFILER_ENABLE_VALGRIND)",
             "enable compiler cache (cache token disables the default)",
@@ -524,7 +534,7 @@ class ProfilerFlags:
             }
         )
 
-    def __fill_option_flags(self, arg_list) -> None:
+    def __fill_option_flags(self, arg_list: list[str]) -> None:
         debug_print("Fill option flags")
         self.__set_default_flags()
         self.__process_arg_list(arg_list)
@@ -537,7 +547,8 @@ class ProfilerFlags:
         self.__value = dict.fromkeys(self.__key, self.OFF)
         self.__value.update(
             {
-                "static": self.ON,  # BUILD_SHARED_LIBS default is ON, so static=ON means "shared"
+                # BUILD_SHARED_LIBS defaults to ON, so static=ON means "shared".
+                "static": self.ON,
                 "test": self.ON,  # PROFILER_ENABLE_TESTING default ON
                 "install": "",
                 "sanitizer": "",  # comma-joined; empty = PROFILER_SANITIZER left unset
@@ -549,7 +560,7 @@ class ProfilerFlags:
         self.__sanitizer_types: list[str] = []
         self.__value.update({"cache": "ON", "cache_type": "none", "icecc": "OFF"})
 
-    def __process_arg_list(self, arg_list) -> None:
+    def __process_arg_list(self, arg_list: list[str]) -> None:
         sanitizer_list = ["address", "undefined", "thread", "memory", "leak"]
         cxx_std_list = ["cxx11", "cxx14", "cxx17", "cxx20", "cxx23"]
         backend_list = ["kineto", "itt", "none"]
@@ -583,7 +594,8 @@ class ProfilerFlags:
                     )
                 else:
                     print_status(
-                        f"Invalid backend '{backend_value}'. Valid options: {', '.join(backend_list)}",
+                        f"Invalid backend '{backend_value}'. Valid options: "
+                        f"{', '.join(backend_list)}",
                         "ERROR",
                     )
                     sys.exit(1)
@@ -596,7 +608,8 @@ class ProfilerFlags:
                     print_status(f"Selecting GPU backend: {gpu_value}", "INFO")
                 else:
                     print_status(
-                        f"Invalid GPU backend '{gpu_value}'. Valid options: {', '.join(gpu_backend_list)}",
+                        f"Invalid GPU backend '{gpu_value}'. Valid options: "
+                        f"{', '.join(gpu_backend_list)}",
                         "ERROR",
                     )
                     sys.exit(1)
@@ -605,7 +618,7 @@ class ProfilerFlags:
                 self.__value["cxxstd"] = std_version
                 print_status(f"Setting C++ standard to C++{std_version}", "INFO")
             elif re.match(r"^c\+\+(\d+)$", arg.lower()):
-                std_version = re.match(r"^c\+\+(\d+)$", arg.lower()).group(1)
+                std_version = arg[3:]
                 self.__value["cxxstd"] = std_version
                 print_status(f"Setting C++ standard to C++{std_version}", "INFO")
             elif arg == "noinstall":
@@ -626,7 +639,8 @@ class ProfilerFlags:
             and self.__value.get("test") != self.ON
         ):
             print_status(
-                "Coverage enabled but testing is disabled - enabling tests automatically.",
+                "Coverage enabled but testing is disabled - enabling tests "
+                "automatically.",
                 "WARNING",
             )
             self.__value["test"] = self.ON
@@ -636,14 +650,16 @@ class ProfilerFlags:
             and importlib.util.find_spec("coverage_tool") is None
         ):
             print_status(
-                "coverage-tool is not installed. Install with: pip install coverage-tool",
+                "coverage-tool is not installed. Install with: pip install "
+                "coverage-tool",
                 "ERROR",
             )
             sys.exit(1)
 
         if "thread" in self.__sanitizer_types and len(self.__sanitizer_types) > 1:
             print_status(
-                "ThreadSanitizer cannot combine with other sanitizers; use a separate build directory.",
+                "ThreadSanitizer cannot combine with other sanitizers; use a "
+                "separate build directory.",
                 "WARNING",
             )
 
@@ -654,11 +670,13 @@ class ProfilerFlags:
             )
 
     @staticmethod
-    def find_case_insensitive(element, lst):
+    def find_case_insensitive(element: str, lst: list[str]) -> str | None:
         element_lower = element.lower()
         return next((item for item in lst if element_lower == item.lower()), None)
 
-    def create_cmake_flags(self, cmake_cmd_flags, build_enum, system):
+    def create_cmake_flags(
+        self, cmake_cmd_flags: list[str], build_enum: str, system: str
+    ) -> str:
         debug_print("Create cmake flags")
         del (
             system
@@ -690,22 +708,22 @@ class ProfilerFlags:
         for key, description in zip(self.__key, self.__description):
             print(f"{key:<20}{description}")
 
-    def is_coverage(self):
+    def is_coverage(self) -> bool:
         return self.__value["coverage"] == self.ON
 
-    def is_valgrind(self):
+    def is_valgrind(self) -> bool:
         return self.__value["valgrind"] == self.ON
 
-    def is_cppcheck(self):
+    def is_cppcheck(self) -> bool:
         return self.__value["cppcheck"] == self.ON
 
-    def is_clangtidy(self):
+    def is_clangtidy(self) -> bool:
         return self.__value["clangtidy"] == self.ON
 
-    def is_iwyu(self):
+    def is_iwyu(self) -> bool:
         return self.__value["iwyu"] == self.ON
 
-    def is_spell(self):
+    def is_spell(self) -> bool:
         return self.__value["spell"] == self.ON
 
     def get_sanitizer_types(self) -> list[str]:
@@ -713,7 +731,9 @@ class ProfilerFlags:
 
 
 class ProfilerConfiguration:
-    def __init__(self, args_list) -> None:
+    """Run the Profiler build actions selected on the command line."""
+
+    def __init__(self, args_list: list[str]) -> None:
         self.source_path = Path(__file__).resolve().parents[1]
         missing_deps = check_dependencies()
         if missing_deps:
@@ -761,11 +781,11 @@ class ProfilerConfiguration:
         self.__compiler_user_specified = False
         print(f"================= {self.__value['system']} platform =================")
 
-    def __fill_compilation_flags(self, args_list) -> None:
+    def __fill_compilation_flags(self, args_list: list[str]) -> None:
         for arg in args_list:
             self.__process_arg(arg)
 
-    def __process_arg(self, arg) -> None:
+    def __process_arg(self, arg: str) -> None:
         if arg == "ninja":
             self.__set_ninja_flags()
         elif arg == "xcode":
@@ -813,20 +833,20 @@ class ProfilerConfiguration:
                 print_status("Xcode generator is only available on macOS", "WARNING")
             self.__set_ninja_flags()
 
-    def __is_clang_compiler(self, arg):
+    def __is_clang_compiler(self, arg: str) -> bool:
         return "clang" in arg and arg not in ["clang-cl", "clangtidy"]
 
-    def __set_clang_compiler(self, arg) -> None:
+    def __set_clang_compiler(self, arg: str) -> None:
         self.__value["cmake_c_compiler"] = f"-DCMAKE_C_COMPILER={arg}"
         self.__value["cmake_cxx_compiler"] = (
             f"-DCMAKE_CXX_COMPILER={arg.replace('clang', 'clang++')}"
         )
         self.__compiler_user_specified = True
 
-    def __is_gcc_compiler(self, arg):
+    def __is_gcc_compiler(self, arg: str) -> bool:
         return ("gcc" in arg or "g++" in arg) and arg not in ["cppcheck"]
 
-    def __set_gcc_compiler(self, arg) -> None:
+    def __set_gcc_compiler(self, arg: str) -> None:
         if "g++" in arg:
             self.__value["cmake_cxx_compiler"] = f"-DCMAKE_CXX_COMPILER={arg}"
             self.__value["cmake_c_compiler"] = (
@@ -839,13 +859,13 @@ class ProfilerConfiguration:
             )
         self.__compiler_user_specified = True
 
-    def __is_visual_studio(self, arg):
+    def __is_visual_studio(self, arg: str) -> bool:
         return (
             arg in ["vs17", "vs19", "vs22", "vs26"]
             and self.__value["system"] == "Windows"
         )
 
-    def __set_visual_studio(self, arg) -> None:
+    def __set_visual_studio(self, arg: str) -> None:
         vs_versions = {
             "vs17": ("Visual Studio 15 2017 Win64", "build_vs17"),
             "vs19": ("Visual Studio 16 2019", "build_vs19"),
@@ -865,12 +885,12 @@ class ProfilerConfiguration:
         self.__value["arg_cmake_verbose"] = "--loglevel=VERBOSE"
         self.__value["verbosity"] = "-VV"
 
-    def config(self, source_path, build_path) -> Optional[int]:
+    def config(self, source_path: str, build_path: str) -> Optional[int]:
         if self.__value["config"] != "config":
             return 0
         print_status("Configuring build...", "INFO")
         try:
-            cmake_flags = []
+            cmake_flags: list[str] = []
             self.__value["build_enum"] = self.__profiler_flags.create_cmake_flags(
                 cmake_flags, self.__value["build_enum"], self.__value["system"]
             )
@@ -898,6 +918,7 @@ class ProfilerConfiguration:
             self.error_logger.log_error("cmake", str(e), "Configuring the build system")
             print_status(f"Configuration failed: {e}", "ERROR")
             sys.exit(1)
+        return None
 
     def build(self) -> Optional[int]:
         if self.__value["build"] != "build":
@@ -919,8 +940,9 @@ class ProfilerConfiguration:
             self.error_logger.log_error("build", str(e), "Building the project")
             print_status(f"Build failed: {e}", "ERROR")
             sys.exit(1)
+        return None
 
-    def cppcheck(self, source_path, build_path):
+    def cppcheck(self, source_path: str, build_path: str) -> int:
         if self.__value["build"] != "build" or not self.__profiler_flags.is_cppcheck():
             return 0
         print_status("Starting static code analysis with cppcheck...", "INFO")
@@ -957,7 +979,7 @@ class ProfilerConfiguration:
             print_status(f"Unexpected error during cppcheck execution: {e}", "ERROR")
             return 1
 
-    def spell(self, source_path):
+    def spell(self, source_path: str) -> int:
         if not self.__profiler_flags.is_spell():
             return 0
         print_status("Running codespell spell-checker...", "INFO")
@@ -985,7 +1007,7 @@ class ProfilerConfiguration:
             print_status("Spell check found issues", "WARNING")
         return result.returncode
 
-    def test(self, source_path, build_path):
+    def test(self, source_path: str, build_path: str) -> int:
         if self.__value["test"] != "test":
             return 0
         if self.__profiler_flags.is_valgrind():
@@ -1004,7 +1026,7 @@ class ProfilerConfiguration:
             source_path=source_path,
         )
 
-    def coverage(self, source_path, build_path) -> int:
+    def coverage(self, source_path: str, build_path: str) -> int:
         """Collect code coverage with coverage-tool; see docs/coverage.md."""
         flags = self.__profiler_flags
         if self.__value["build"] != "build" or not flags.is_coverage():
@@ -1035,14 +1057,14 @@ class ProfilerConfiguration:
     def __shell_flag(self) -> bool:
         return False
 
-    def move_to_build_folder(self):
+    def move_to_build_folder(self) -> str:
         build_folder = self.source_path / self.__value["build_folder"]
         build_folder.mkdir(parents=True, exist_ok=True)
         os.chdir(build_folder)
         return str(build_folder)
 
 
-def parse_args(args):
+def parse_args(args: list[str]) -> list[str]:
     """Parse command line arguments, handling dotted-flag notation first."""
     processed_args = []
     for arg in args:
@@ -1053,7 +1075,8 @@ def parse_args(args):
                 processed_args.append(sanitizer_type)
             else:
                 print_status(
-                    f"Invalid sanitizer type: {sanitizer_type}. Valid options: {', '.join(valid_sanitizers)}",
+                    f"Invalid sanitizer type: {sanitizer_type}. Valid options: "
+                    f"{', '.join(valid_sanitizers)}",
                     "ERROR",
                 )
                 sys.exit(1)
@@ -1064,7 +1087,8 @@ def parse_args(args):
         elif re.search(r"[/\\]", arg) and re.search(
             r"[Cc]lang|[Gg][Cc][Cc]|[Gg]\+\+", arg
         ):
-            # Compiler path argument (e.g. C:/msys64/mingw64/bin/clang.exe) — pass through verbatim.
+            # Compiler path argument (e.g. C:/msys64/mingw64/bin/clang.exe) — pass
+            # through verbatim.
             processed_args.append(arg)
         else:
             for part in re.split(r"\.|\ ", arg.lower()):
@@ -1073,6 +1097,7 @@ def parse_args(args):
 
 
 def main() -> None:
+    """Parse the command line and run the requested actions."""
     forwarded = cli_helper.dispatch(
         sys.argv[1:],
         Path(__file__).resolve().parents[1],
@@ -1116,7 +1141,8 @@ def main() -> None:
         print("  spell      - Run codespell after the build")
         print("  cppcheck   - Run cppcheck after the build")
         print(
-            "\nSanitizer flags (combinable, e.g. --sanitizer.address --sanitizer.undefined):"
+            "\nSanitizer flags (combinable, e.g. --sanitizer.address "
+            "--sanitizer.undefined):"
         )
         print("  --sanitizer.address | .undefined | .thread | .memory | .leak")
         print("\nAvailable options:")
@@ -1183,7 +1209,8 @@ def main() -> None:
             compilation_calc.summary_reporter.display_summary()
             if compilation_calc.error_logger.has_errors():
                 print_status(
-                    f"Error log available at: {compilation_calc.error_logger.get_log_file_path()}",
+                    f"Error log available at: "
+                    f"{compilation_calc.error_logger.get_log_file_path()}",
                     "INFO",
                 )
 

@@ -6,6 +6,11 @@ requires-python = ">=3.9"
 classifiers = []
 
 
+[tool.lint-tool]
+# Third-party and in-tree modules the import linter should allow. colorama,
+# psutil and coverage_tool are optional and guarded at each call site.
+import-allowlist = ["helpers", "colorama", "psutil", "coverage_tool"]
+
 [tool.ruff]
 line-length = 88
 target-version = "py312"

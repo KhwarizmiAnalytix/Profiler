@@ -61,7 +61,10 @@ PROFILERTEST(ProfilerLock, exclusive_acquire_and_release)
     ASSERT_FALSE(profiler::ProfilerLock::HasActiveSession());
 
     auto first = profiler::ProfilerLock::Acquire();
-    ASSERT_TRUE(first.has_value());
+    if (!first.has_value())
+    {
+        FAIL() << "the lock should be free";
+    }
     EXPECT_TRUE(first->Active());
     EXPECT_TRUE(profiler::ProfilerLock::HasActiveSession());
 
@@ -72,14 +75,20 @@ PROFILERTEST(ProfilerLock, exclusive_acquire_and_release)
     EXPECT_FALSE(profiler::ProfilerLock::HasActiveSession());
 
     auto third = profiler::ProfilerLock::Acquire();
-    ASSERT_TRUE(third.has_value());
+    if (!third.has_value())
+    {
+        FAIL() << "the lock should be free";
+    }
     third->ReleaseIfActive();
 }
 
 PROFILERTEST(ProfilerLock, move_transfers_active_ownership)
 {
     auto lock = profiler::ProfilerLock::Acquire();
-    ASSERT_TRUE(lock.has_value());
+    if (!lock.has_value())
+    {
+        FAIL() << "the lock should be free";
+    }
 
     profiler::ProfilerLock moved(std::move(*lock));
     EXPECT_FALSE(lock->Active());  // NOLINT(bugprone-use-after-move)
@@ -106,6 +115,7 @@ PROFILERTEST(ProfilerLock, concurrent_acquire_admits_exactly_one_thread)
     std::atomic<int>                                   successes{0};
     std::vector<std::thread>                           threads;
     std::vector<std::optional<profiler::ProfilerLock>> locks(kThreads);
+    threads.reserve(kThreads);
 
     for (int i = 0; i < kThreads; ++i)
     {

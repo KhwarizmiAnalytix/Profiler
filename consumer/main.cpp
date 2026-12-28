@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <exception>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -6,6 +7,7 @@
 #include "profiler.h"
 
 int main()
+try
 {
     profiler::session session;
     if (!session.start())
@@ -47,4 +49,9 @@ int main()
         return 1;
     }
     return 0;
+}
+catch (const std::exception& error)
+{
+    std::fprintf(stderr, "consumer: %s\n", error.what());
+    return 1;
 }

@@ -6,46 +6,47 @@ Handles the build step (ninja / xcodebuild / msvc) for Scripts/setup.py.
 
 import os
 import subprocess
-from typing import Optional
-
-try:
-    import resource
-except ImportError:  # resource is POSIX-only; unavailable on Windows.
-    resource = None  # type: ignore[assignment]
+from importlib import import_module
 
 
 def _raise_stack_limit() -> None:
     """Raise the process stack ulimit (soft) to the hard limit.
 
     Some clang releases blow the default 8MB stack during optimization passes
-    (-O1 and above) on large translation units, crashing with an internal
-    "stack smashing detected" / instruction-selection segfault. Raising
-    RLIMIT_STACK before spawning the build (inherited by ninja's clang child
-    processes) avoids the crash.
+    (-O1 and above) on large translation units (e.g. vendored googletest),
+    crashing with an internal "stack smashing detected" / instruction-selection
+    segfault. Raising RLIMIT_STACK before spawning the build (inherited by
+    ninja's clang child processes) avoids the crash.
     """
-    if resource is None:
-        return
     try:
+        resource = import_module("resource")
         soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
         if hard == resource.RLIM_INFINITY or hard > soft:
             resource.setrlimit(resource.RLIMIT_STACK, (hard, hard))
-    except (ValueError, OSError):
+    except (ImportError, ValueError, OSError):
         pass
 
 
-def get_logical_processor_count() -> Optional[int]:
-    """Get the number of logical processors available."""
+def get_logical_processor_count() -> int:
+    """Get the logical processor count, falling back to one if unavailable."""
     try:
-        import psutil  # type: ignore[import-untyped]
+        psutil = import_module("psutil")
 
-        return psutil.cpu_count(logical=True)  # type: ignore[no-untyped-call,no-any-return]
+        count = psutil.cpu_count(logical=True)
+        if isinstance(count, int):
+            return count
     except ImportError:
-        try:
-            return os.cpu_count()
-        except AttributeError:
-            import multiprocessing
+        pass
 
+    try:
+        return os.cpu_count() or 1
+    except AttributeError:
+        import multiprocessing
+
+        try:
             return multiprocessing.cpu_count()
+        except NotImplementedError:
+            return 1
 
 
 def build_project(builder: str, build_enum: str, system: str, shell_flag: bool) -> int:

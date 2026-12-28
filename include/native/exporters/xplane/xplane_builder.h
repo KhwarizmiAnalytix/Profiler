@@ -60,7 +60,9 @@ class xplane_builder;
 inline static bool simple_atod(std::string_view str, double* out)
 {
     if (str.empty() || !out)
+    {
         return false;
+    }
 
     size_t i        = 0;
     bool   negative = false;
@@ -100,7 +102,9 @@ inline static bool simple_atod(std::string_view str, double* out)
         else if (c == '.')
         {
             if (has_decimal)
+            {
                 return false;  // Multiple decimal points
+            }
             has_decimal = true;
         }
         else
@@ -142,7 +146,9 @@ inline static bool simple_atod(std::string_view str, double* out)
 
     // Check for any trailing characters (invalid input)
     if (i < str.size())
+    {
         return false;
+    }
 
     *out = negative ? -result : result;
     return true;
@@ -154,7 +160,9 @@ template <typename IntType> bool simple_atoi(std::string_view str, IntType* out)
     static_assert(std::is_integral<IntType>::value, "SimpleAtoi requires an integer type.");
 
     if (str.empty() || !out)
+    {
         return false;
+    }
 
     IntType result   = 0;
     size_t  i        = 0;
@@ -474,7 +482,9 @@ public:
     void SetNameIfEmpty(std::string_view name)
     {
         if (line_->name().empty())
+        {
             SetName(name);
+        }
     }
 
     int64_t TimestampNs() const { return line_->timestamp_ns(); }

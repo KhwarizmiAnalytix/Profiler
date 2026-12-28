@@ -172,17 +172,11 @@ public:
     RecordFunctionCallback& scopes(
         const std::unordered_set<RecordScope, std::hash<RecordScope>>& scopes)
     {
-        if (!scopes.empty())
+        // No explicit scopes means every scope.
+        scopes_.fill(scopes.empty());
+        for (auto sc : scopes)
         {
-            scopes_.fill(false);
-            for (auto sc : scopes)
-            {
-                scopes_[static_cast<size_t>(sc)] = true;
-            }
-        }
-        else
-        {
-            scopes_.fill(true);
+            scopes_[static_cast<size_t>(sc)] = true;
         }
         return *this;
     }

@@ -1,17 +1,20 @@
-"""Analyze Profiler's Kineto exports with HolisticTraceAnalysis (optional dependency)."""
+"""Analyze Profiler's Kineto exports with the optional HolisticTraceAnalysis."""
+
+from __future__ import annotations
 
 import argparse
 import gzip
 import json
+from importlib import import_module
 from pathlib import Path
 
 
-def rank_files(trace_dir):
+def rank_files(trace_dir: Path) -> dict[int, str]:
     """Map one Kineto trace per rank, with errors before HTA starts parsing."""
     files = sorted(trace_dir.glob("*.json")) + sorted(trace_dir.glob("*.json.gz"))
     if not files:
         raise ValueError(f"No .json or .json.gz traces in {trace_dir}")
-    ranks = {}
+    ranks: dict[int, str] = {}
     for path in files:
         opener = gzip.open if path.suffix == ".gz" else open
         with opener(path, "rt", encoding="utf-8") as source:
@@ -53,10 +56,10 @@ def main() -> None:
         files = rank_files(args.trace_dir)
     except (ValueError, OSError) as error:
         parser.error(str(error))
+        return
 
-    from hta.trace_analysis import TraceAnalysis
-
-    analyzer = TraceAnalysis(
+    # HolisticTraceAnalysis is optional, so it has no import at module level.
+    analyzer = import_module("hta.trace_analysis").TraceAnalysis(
         trace_dir=str(args.trace_dir),
         trace_files=files,
         include_last_profiler_step=True,

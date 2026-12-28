@@ -189,7 +189,9 @@ protected:
 
         // Return false if Elt will be destroyed by shrinking.
         if (NewSize <= this->size())
+        {
             return Elt < this->begin() + NewSize;
+        }
 
         // Return false if we need to grow.
         return NewSize <= this->capacity();
@@ -216,7 +218,9 @@ protected:
     void assertSafeToReferenceAfterClear(const T* From, const T* To)
     {
         if (From == To)
+        {
             return;
+        }
         this->assertSafeToReferenceAfterResize(From, 0);
         this->assertSafeToReferenceAfterResize(To - 1, 0);
     }
@@ -230,7 +234,9 @@ protected:
     void assertSafeToAddRange(const T* From, const T* To)
     {
         if (From == To)
+        {
             return;
+        }
         this->assertSafeToAdd(From, To - From);
         this->assertSafeToAdd(To - 1, To - From);
     }
@@ -513,7 +519,9 @@ void SmallVectorTemplateBase<T, TriviallyCopyable>::takeAllocationForGrow(
 {
     // If this wasn't grown from the inline copy, deallocate the old space.
     if (!this->isSmall())
+    {
         free(this->begin());
+    }
 
     this->BeginX   = NewElts;
     this->Capacity = NewCapacity;
@@ -571,7 +579,9 @@ protected:
         // use memcpy here. Note that I and E are iterators and thus might be
         // invalid for memcpy if they are equal.
         if (I != E)
+        {
             memcpy(reinterpret_cast<void*>(Dest), I, (E - I) * sizeof(T));
+        }
     }
 
     /// Double the size of the allocated memory, guaranteeing space for at
@@ -655,7 +665,9 @@ public:
         // Subclass has already destructed this vector's elements.
         // If this wasn't grown from the inline copy, deallocate the old space.
         if (!this->isSmall())
+        {
             free(this->begin());
+        }
     }
 
     void clear()
@@ -675,10 +687,16 @@ private:
         {
             this->reserve(N);
             for (auto I = this->end(), E = this->begin() + N; I != E; ++I)
+            {
                 if (ForOverwrite)
+                {
                     new (static_cast<void*>(I)) T;
+                }
                 else
+                {
                     new (static_cast<void*>(I)) T();
+                }
+            }
             this->set_size(N);
         }
     }
@@ -692,7 +710,9 @@ public:
     void resize(size_type N, ValueParamT NV)
     {
         if (N == this->size())
+        {
             return;
+        }
 
         if (N < this->size())
         {
@@ -707,7 +727,9 @@ public:
     void reserve(size_type N)
     {
         if (this->capacity() < N)
+        {
             this->grow(N);
+        }
     }
 
     void pop_back_n(size_type NumItems)
@@ -764,9 +786,13 @@ public:
         // Assign over existing elements.
         std::fill_n(this->begin(), std::min(NumElts, this->size()), Elt);
         if (NumElts > this->size())
+        {
             std::uninitialized_fill_n(this->end(), NumElts - this->size(), Elt);
+        }
         else if (NumElts < this->size())
+        {
             this->destroy_range(this->begin() + NumElts, this->end());
+        }
         this->set_size(NumElts);
     }
 
@@ -847,7 +873,9 @@ private:
         static_assert(!TakesParamByValue || std::is_same_v<ArgType, T>,
             "ArgType must be 'T' when taking by value!");
         if (!TakesParamByValue && this->isReferenceToRange(EltPtr, I, this->end()))
+        {
             ++EltPtr;
+        }
 
         *I = ::std::forward<ArgType>(*EltPtr);
         return I;
@@ -900,7 +928,9 @@ public:
             // If we just moved the element we're inserting, be sure to update
             // the reference (never happens if TakesParamByValue).
             if (!TakesParamByValue && I <= EltPtr && EltPtr < this->end())
+            {
                 EltPtr += NumToInsert;
+            }
 
             std::fill_n(I, NumToInsert, *EltPtr);
             return I;
@@ -918,7 +948,9 @@ public:
         // If we just moved the element we're inserting, be sure to update
         // the reference (never happens if TakesParamByValue).
         if (!TakesParamByValue && I <= EltPtr && EltPtr < this->end())
+        {
             EltPtr += NumToInsert;
+        }
 
         // Replace the overwritten part.
         std::fill_n(I, NumOverwritten, *EltPtr);
@@ -1015,7 +1047,9 @@ public:
     bool operator==(const SmallVectorImpl& RHS) const
     {
         if (this->size() != RHS.size())
+        {
             return false;
+        }
         return std::equal(this->begin(), this->end(), RHS.begin());
     }
     bool operator!=(const SmallVectorImpl& RHS) const { return !(*this == RHS); }
@@ -1029,7 +1063,9 @@ public:
 template <typename T> void SmallVectorImpl<T>::swap(SmallVectorImpl<T>& RHS) noexcept
 {
     if (this == &RHS)
+    {
         return;
+    }
 
     // We can only avoid copying elements if neither vector is small.
     if (!this->isSmall() && !RHS.isSmall())
@@ -1045,9 +1081,13 @@ template <typename T> void SmallVectorImpl<T>::swap(SmallVectorImpl<T>& RHS) noe
     // Swap the shared elements.
     size_t NumShared = this->size();
     if (NumShared > RHS.size())
+    {
         NumShared = RHS.size();
+    }
     for (size_type i = 0; i != NumShared; ++i)
+    {
         std::swap((*this)[i], RHS[i]);
+    }
 
     // Copy over the extra elts.
     if (this->size() > RHS.size())
@@ -1073,7 +1113,9 @@ SmallVectorImpl<T>& SmallVectorImpl<T>::operator=(const SmallVectorImpl<T>& RHS)
 {
     // Avoid self-assignment.
     if (this == &RHS)
+    {
         return *this;
+    }
 
     // If we already have sufficient space, assign the common elements, then
     // destroy any excess.
@@ -1084,9 +1126,13 @@ SmallVectorImpl<T>& SmallVectorImpl<T>::operator=(const SmallVectorImpl<T>& RHS)
         // Assign common elements.
         iterator NewEnd;
         if (RHSSize)
+        {
             NewEnd = std::copy(RHS.begin(), RHS.begin() + RHSSize, this->begin());
+        }
         else
+        {
             NewEnd = this->begin();
+        }
 
         // Destroy excess elements.
         this->destroy_range(NewEnd, this->end());
@@ -1126,14 +1172,18 @@ SmallVectorImpl<T>& SmallVectorImpl<T>::operator=(SmallVectorImpl<T>&& RHS) noex
 {
     // Avoid self-assignment.
     if (this == &RHS)
+    {
         return *this;
+    }
 
     // If the RHS isn't small, clear this vector and then steal its buffer.
     if (!RHS.isSmall())
     {
         this->destroy_range(this->begin(), this->end());
         if (!this->isSmall())
+        {
             free(this->begin());
+        }
         this->BeginX   = RHS.BeginX;
         this->Size     = RHS.Size;
         this->Capacity = RHS.Capacity;
@@ -1150,7 +1200,9 @@ SmallVectorImpl<T>& SmallVectorImpl<T>::operator=(SmallVectorImpl<T>&& RHS) noex
         // Assign common elements.
         iterator NewEnd = this->begin();
         if (RHSSize)
+        {
             NewEnd = std::move(RHS.begin(), RHS.end(), NewEnd);
+        }
 
         // Destroy excess elements and trim the bounds.
         this->destroy_range(NewEnd, this->end());
@@ -1324,7 +1376,9 @@ public:
     small_vector(const small_vector& RHS) : SmallVectorImpl<T>(N)
     {
         if (!RHS.empty())
+        {
             SmallVectorImpl<T>::operator=(RHS);
+        }
     }
 
     small_vector& operator=(const small_vector& RHS)
@@ -1337,7 +1391,9 @@ public:
         : SmallVectorImpl<T>(N)
     {
         if (!RHS.empty())
+        {
             SmallVectorImpl<T>::operator=(::std::move(RHS));
+        }
     }
 
     // note: The enable_if restricts Container to types that have a .begin() and
@@ -1363,7 +1419,9 @@ public:
         : SmallVectorImpl<T>(N)
     {
         if (!RHS.empty())
+        {
             SmallVectorImpl<T>::operator=(::std::move(RHS));
+        }
     }
 
     small_vector& operator=(small_vector&& RHS) noexcept(
@@ -1422,7 +1480,9 @@ std::ostream& operator<<(std::ostream& out, const small_vector<T, N>& list)
     for (auto e : list)
     {
         if (i++ > 0)
+        {
             out << ", ";
+        }
         out << e;
     }
     out << "]";

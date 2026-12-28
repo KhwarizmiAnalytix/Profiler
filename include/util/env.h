@@ -29,7 +29,9 @@ inline std::optional<std::string> get_env(const char* name)
 {
     const char* v = std::getenv(name);
     if (v == nullptr)
+    {
         return std::nullopt;
+    }
     return std::string(v);
 }
 

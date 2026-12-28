@@ -154,7 +154,9 @@ inline std::vector<Event> GetSortedEvents(Plane& plane, bool include_derived_eve
         [&events, include_derived_events](auto line)
         {
             if (!include_derived_events && IsDerivedThreadId(line.Id()))
+            {
                 return;
+            }
             line.ForEachEvent([&events](auto event) { events.emplace_back(std::move(event)); });
         });
 

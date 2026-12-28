@@ -29,7 +29,7 @@ namespace profiler::tracing
 {
 
 // Identifiers for CPU profiler events emitted through the tracing interface.
-enum class event_category : unsigned
+enum class event_category : std::uint8_t
 {
     kScheduleClosure = 0,
     kRunClosure      = 1,

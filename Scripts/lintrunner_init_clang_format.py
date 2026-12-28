@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Install clang-format and write .lintbin/clang-format as a pip wrapper.
 
 The clangformat adapter requires Path(binary).exists(), so a bare

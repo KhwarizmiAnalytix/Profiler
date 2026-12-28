@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Phase 6.D (design-review.md section 7, Phase 6): CI must distinguish
 "verified on real hardware" from "silently skipped everywhere" for
 real-hardware-gated tests, rather than relying on a human reading the raw

@@ -38,6 +38,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <exception>
 #include <functional>
 #include <limits>
 #include <new>
@@ -45,6 +46,7 @@
 #include <random>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #if defined(_WIN32)
@@ -243,8 +245,8 @@ void fft_core(std::vector<std::complex<double>>& data)
     size_t const n = data.size();
     for (size_t i = 1, j = 0; i < n; ++i)
     {
-        size_t bit = n >> 1;
-        for (; (j & bit) != 0; bit >>= 1)
+        size_t bit = n >> 1U;
+        for (; (j & bit) != 0; bit >>= 1U)
         {
             j ^= bit;
         }
@@ -254,7 +256,7 @@ void fft_core(std::vector<std::complex<double>>& data)
             std::swap(data[i], data[j]);
         }
     }
-    for (size_t len = 2; len <= n; len <<= 1)
+    for (size_t len = 2; len <= n; len <<= 1U)
     {
         double const               angle = -2.0 * kPi / static_cast<double>(len);
         std::complex<double> const wlen(std::cos(angle), std::sin(angle));
@@ -503,7 +505,7 @@ void run_named_active_config(const char* config_name,
     int                                  trials,
     std::vector<result_row>&             results)
 {
-    profiler::session session(opts);
+    profiler::session session(std::move(opts));
     if (!session.start())
     {
         std::fprintf(
@@ -521,6 +523,7 @@ void run_named_active_config(const char* config_name,
 }  // namespace
 
 int main(int argc, char** argv)
+try
 {
     int trials = 30;
     if (argc > 1)
@@ -541,7 +544,7 @@ int main(int argc, char** argv)
 
     constexpr size_t   kMatrixN     = 100;
     constexpr uint64_t kMonteCarloN = 2'000'000;
-    constexpr size_t   kFftN        = 1 << 14;  // 16384, power of two
+    constexpr size_t   kFftN        = 1U << 14U;  // 16384, power of two
 
     std::vector<workload_spec> workloads = {
         {"matrix_multiply",
@@ -675,4 +678,9 @@ int main(int argc, char** argv)
     }
 
     return 0;
+}
+catch (const std::exception& error)
+{
+    std::fprintf(stderr, "profiler_benchmark: %s\n", error.what());
+    return 1;
 }

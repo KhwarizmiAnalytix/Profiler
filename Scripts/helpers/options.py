@@ -1,6 +1,21 @@
 """Supported, documented setup options. Arbitrary build-tool flags are rejected."""
 
-OPTIONS = [
+from typing import TypedDict
+
+
+class _SetupOptionRequired(TypedDict):
+    name: str
+    cache: str
+    kind: str
+
+
+# typing.NotRequired needs Python 3.11; Ubuntu 22.04 CI images ship 3.10, so
+# the optional key lives in a total=False subclass instead.
+class SetupOption(_SetupOptionRequired, total=False):
+    choices: list[str]
+
+
+OPTIONS: list[SetupOption] = [
     {"name": "shared", "cache": "BUILD_SHARED_LIBS", "kind": "bool"},
     {
         "name": "cuda-architectures",
