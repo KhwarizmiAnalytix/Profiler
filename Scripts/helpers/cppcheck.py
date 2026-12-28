@@ -30,7 +30,7 @@ class CppcheckIssue:
         if not line or "," not in line:
             return None
 
-        parts = line.split(",", 4)
+        parts = line.split(",", 3)  # the message itself may contain commas
         if len(parts) < 4:
             return None
 
@@ -245,7 +245,9 @@ def process_cppcheck_results(
             print_issue_summary(issues)
 
         has_errors = any(i.severity == "error" for i in issues)
-        return 1 if has_errors else 0
+        # A non-zero exit means cppcheck itself failed (no --error-exitcode is
+        # passed), e.g. bad arguments or no source found; never report that as clean.
+        return result.returncode or (1 if has_errors else 0)
 
     except Exception as e:
         print(f"Error processing cppcheck results: {e}")

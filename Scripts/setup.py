@@ -1005,18 +1005,16 @@ class ProfilerConfiguration:
         )
 
     def coverage(self, source_path, build_path) -> int:
-        if self.__value["build"] != "build" or not self.__profiler_flags.is_coverage():
+        """Collect code coverage with coverage-tool; see docs/coverage.md."""
+        flags = self.__profiler_flags
+        if self.__value["build"] != "build" or not flags.is_coverage():
             return 0
-        print_status(
-            "Starting code coverage collection and report generation...", "INFO"
-        )
+        print_status("Collecting code coverage with coverage-tool...", "INFO")
         try:
             from coverage_tool import get_coverage
         except ImportError:
-            print_status(
-                "coverage-tool is not installed. Install with: pip install coverage-tool",
-                "ERROR",
-            )
+            message = "coverage-tool is not installed: pip install coverage-tool"
+            print_status(message, "ERROR")
             return 1
 
         coverage_result = get_coverage(
