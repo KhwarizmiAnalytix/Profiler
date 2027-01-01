@@ -15,6 +15,6 @@ if(DEFINED ENV{PROFILER_THIRD_PARTY_DIR} AND NOT PROFILER_THIRD_PARTY_DIR)
 endif()
 FetchContent_MakeAvailable(Profiler)
 
-add_executable(profiler_fetch_consumer ../main.cpp)
+add_executable(profiler_fetch_consumer ../src/main.cpp)
 target_link_libraries(profiler_fetch_consumer PRIVATE Profiler::Profiler)
 target_compile_features(profiler_fetch_consumer PRIVATE cxx_std_20)

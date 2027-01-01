@@ -142,7 +142,7 @@ under " "third_party/kineto. Initialize it with git submodule update --init \
     PROPERTY INTERFACE_LINK_LIBRARIES
              $<LINK_ONLY:$<BUILD_INTERFACE:${_kineto_fmt_target}>>
   )
-  set(_fmt_kineto_compat "${_PROFILER_CMAKE_DIR}/fmt_kineto_compat.h")
+  set(_fmt_kineto_compat "${_PROFILER_CMAKE_DIR}/include/fmt_kineto_compat.h")
   foreach(_kineto_target kineto kineto_base kineto_api)
     if(TARGET ${_kineto_target})
       set_property(

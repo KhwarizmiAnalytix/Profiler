@@ -6,7 +6,8 @@ cmake_minimum_required(VERSION 3.16)
 
 profiler_setup_benchmark()
 
-add_executable(profiler_benchmark profiler_benchmark.cpp)
+add_executable(profiler_benchmark src/profiler_benchmark.cpp)
+target_include_directories(profiler_benchmark PRIVATE include)
 
 if(PROFILER_CXX_STANDARD)
   set(_profiler_benchmark_cxx_std "${PROFILER_CXX_STANDARD}")
@@ -34,7 +35,7 @@ target_link_libraries(
 # from the host-compiled .cpp through a plain C++ wrapper.
 if(PROFILER_HAS_CUDA)
   enable_language(CUDA)
-  target_sources(profiler_benchmark PRIVATE profiler_benchmark_gpu_kernel.cu)
+  target_sources(profiler_benchmark PRIVATE src/profiler_benchmark_gpu_kernel.cu)
   if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES OR CMAKE_CUDA_ARCHITECTURES STREQUAL
                                              ""
   )
